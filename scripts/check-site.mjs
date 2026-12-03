@@ -10,7 +10,7 @@ const site = path.join(root, 'docs');
 const output = path.join(root, 'verification/site-current');
 const prefix = '/ai-product-portfolio/';
 const types = {'.html':'text/html; charset=utf-8', '.css':'text/css', '.js':'application/javascript',
-  '.png':'image/png', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.json':'application/json'};
+  '.png':'image/png', '.webp':'image/webp', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.json':'application/json'};
 await fs.mkdir(output, {recursive:true});
 const server = http.createServer(async (req, res) => {
   try {
@@ -34,7 +34,10 @@ let browser;
 try {
   browser = await chromium.launch({headless:true,
     ...(process.env.QA_BROWSER_PATH ? {executablePath:process.env.QA_BROWSER_PATH} : {})});
-  for (const pathname of ['', 'panji/', 'oriel/', 'supportflow/', 'metricpilot/']) {
+  const libraryCases = ['panji/', 'oriel/', 'supportflow/', 'metricpilot/'];
+  const showcaseCases = ['paper-review/', 'prd-workbench/', 'profit-trace/'];
+  for (const pathname of ['', ...libraryCases, ...showcaseCases]) {
+    const oldCase = libraryCases.includes(pathname);
     for (const width of [320, 390, 768, 1440]) {
       const page = await browser.newPage({viewport:{width, height:900}, reducedMotion:'reduce'});
       const errors = [];
@@ -67,7 +70,7 @@ try {
       assert.deepEqual(layout.missingAnchors, []);
       assert.deepEqual(layout.failedFonts, []);
       assert.equal(await page.locator('h1').count(), 1);
-      if (pathname) {
+      if (oldCase) {
         // Visitors see the product and its interface before optional development notes.
         const preview = await page.locator('.product-preview').boundingBox();
         const notes = await page.locator('#decisions').boundingBox();
@@ -75,8 +78,8 @@ try {
         assert.ok(preview.y < 700, 'Product interface is reachable in the first viewport');
         assert.equal(await page.locator('.development-notes details[open]').count(), 0);
         assert.ok((await page.locator('.product-description').innerText()).length > 20);
-        const sections = ['background', 'actions', 'decisions', 'limits'];
-        assert.equal(await page.locator('.reading-section > h2').count(), 4);
+        const sections = ['background', 'actions', 'decisions', ...(pathname === 'panji/' ? ['cycle-validation'] : []), 'limits'];
+        assert.equal(await page.locator('.reading-section > h2').count(), sections.length);
         for (const id of sections) {
           await page.locator(`.case-nav a[href="#${id}"]`).click();
           try {
@@ -95,28 +98,19 @@ try {
       }
       if (!pathname) {
         assert.equal(await page.locator('a[href="climbai/"],a[href="climbai-notes/"]').count(), 0);
-        assert.deepEqual(await page.locator('.work-section article.project-entry').evaluateAll(nodes => nodes.map(node => node.id)),
-          ['oriel', 'supportflow', 'metricpilot', 'panji'], 'The lead project and supporting cases have a clear order');
+        const listed = await page.locator('.work-section article.project-entry').evaluateAll(nodes => nodes.map(node => node.id));
+        assert.deepEqual(listed, ['paper-review', 'prd-workbench', 'panji', 'profit-trace']);
         assert.ok(await page.locator('.intro-actions a[href="profile/"]').isVisible());
-        if (width === 1440) {
-          const support = await page.locator('#supportflow').boundingBox();
-          const metric = await page.locator('#metricpilot').boundingBox();
-          assert.equal(support.y, metric.y, 'Secondary projects share a row');
+        assert.ok(await page.locator('.intro-plate[href="profit-trace/"]').isVisible());
+        for (const id of listed) {
+          assert.equal(await page.locator('#' + id + ' .case-link').getAttribute('href'), id + '/');
+          assert.ok(await page.locator('#' + id + ' .project-cover').isVisible());
         }
-        for (const id of ['supportflow', 'metricpilot']) {
-          const title = await page.locator(`#${id} .entry-heading`).boundingBox();
-          const screen = await page.locator(`#${id} .project-cover`).boundingBox();
-          assert.ok(title.y < screen.y, 'Project purpose appears before its screenshot');
-        }
-        // A project preview must appear within the first mobile viewport.
-        const cover = await page.locator('#oriel .project-cover').boundingBox();
-        assert.ok(cover.y < 700, `Lead project too far down at ${width}`);
-        for (const id of ['panji', 'oriel', 'supportflow', 'metricpilot']) {
-          assert.equal(await page.locator(`#${id} .case-link`).getAttribute('href'), `${id}/`);
-          assert.equal(await page.locator(`#${id} .entry-facts > div`).count(), 3, 'Each project explains contribution, decision and evidence');
+        for (const id of ['oriel', 'supportflow', 'metricpilot']) {
+          assert.equal(await page.locator('.earlier-work #' + id + ' a').getAttribute('href'), id + '/');
         }
       }
-      if (pathname) {
+      if (oldCase) {
         const summary = page.locator('.development-notes summary').first();
         await summary.focus();
         await page.keyboard.press('Enter');
@@ -124,7 +118,7 @@ try {
         await page.keyboard.press('Enter');
         assert.equal(await page.locator('.development-notes details').first().evaluate(n => n.open), false);
       }
-      if (pathname && pathname !== 'panji/' && pathname !== 'oriel/') {
+      if (oldCase && pathname !== 'panji/' && pathname !== 'oriel/') {
         const tabs = page.locator('.preview-tabs [role=tab]');
         await tabs.first().focus();
         await page.keyboard.press('ArrowRight');
@@ -135,7 +129,7 @@ try {
         await page.keyboard.press('Home');
         assert.equal(await tabs.first().getAttribute('aria-selected'), 'true');
       }
-      if (pathname && pathname !== 'oriel/') {
+      if (oldCase && pathname !== 'oriel/') {
         const image = page.locator('.screen-gallery a,.preview-panel:not([hidden]) a').first();
         await image.focus();
         await page.keyboard.press('Enter');
@@ -168,7 +162,7 @@ try {
   const nojs = await browser.newPage({javaScriptEnabled:false, viewport:{width:390, height:844}, reducedMotion:'reduce'});
   for (const project of ['panji', 'oriel', 'supportflow', 'metricpilot']) {
     await nojs.goto(base);
-    await nojs.locator(`#${project} .case-link`).click();
+    await nojs.locator(`#${project} a[href="${project}/"]`).last().click();
     await nojs.waitForURL(base + project + '/');
     assert.equal(await nojs.locator('h1').isVisible(), true);
     const documentLink = project === 'oriel' ? '/projects/oriel/README.md' : `/projects/${project}/docs/PRD.md`;
@@ -198,10 +192,67 @@ try {
   const profileNoJs = await browser.newPage({javaScriptEnabled:false, viewport:{width:320,height:900}});
   await profileNoJs.goto(base + 'profile/');
   assert.equal(await profileNoJs.locator('#print-profile').isVisible(), false);
-  assert.equal(await profileNoJs.locator('.profile-project a[href="../oriel/"]').first().isVisible(), true);
+  assert.equal(await profileNoJs.locator('.profile-project a[href="../paper-review/"]').first().isVisible(), true);
   await profileNoJs.close();
   await profile.close();
   report.checks.push({page:'profile/', mode:'mobile, print and no-JS navigation', passed:true});
+
+  for (const width of [390, 1440]) {
+    const demo = await browser.newPage({viewport:{width,height:900}, reducedMotion:'reduce'});
+    const errors = [];
+    demo.on('pageerror', error => errors.push(error.message));
+    await demo.addInitScript(() => {
+      const createURL = URL.createObjectURL;
+      URL.createObjectURL = value => {
+        window.generatedReport = value;
+        return createURL.call(URL, value);
+      };
+    });
+    await demo.goto(base + 'profit-trace/');
+    await demo.getByRole('button', {name:'练习修正口径'}).click();
+    const confirm = demo.getByRole('button', {name:'确认口径并计算'});
+    assert.equal(await confirm.isEnabled(), false);
+    assert.match(await demo.locator('.amount-table .mismatch').innerText(), /32,184,570,372.28/);
+    await demo.getByRole('button', {name:'在 PDF 第 113 页核对合并净利润'}).click();
+    const original = demo.getByRole('dialog', {name:'合并净利润'});
+    assert.equal(await original.isVisible(), true);
+    await original.getByText('展开原页截图').click();
+    await original.locator('img').evaluate(img => img.decode());
+    await original.getByRole('button', {name:'按原文修正两项金额'}).click();
+    assert.equal(await original.isVisible(), false);
+    assert.match(await demo.locator('#step-body .amount-table').innerText(), /32,371,069,287.35/);
+    assert.match(await demo.locator('.note-box.success').innerText(), /8 项金额一致/);
+    await confirm.click();
+    assert.equal(await demo.locator('.bar-column').count(), 16);
+    assert.match(await demo.locator('.chart-result').innerText(), /293.69 亿元.*0.00 元/);
+    const row = demo.getByRole('button', {name:/经营性应收项目的减少/});
+    await row.click();
+    assert.match(await demo.locator('#source-page').innerText(), /205 页/);
+    assert.match(await demo.locator('#source-body').innerText(), /512,406,905.95/);
+    await demo.keyboard.press('Escape');
+
+    await demo.getByRole('button', {name:'2023 年', exact:true}).click();
+    assert.match(await demo.locator('.chart-result').innerText(), /563.98 亿元.*0.00 元/);
+    assert.ok(await demo.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await demo.screenshot({path:path.join(output, 'profit-analysis-' + width + '.png'),fullPage:true});
+    await demo.getByRole('button', {name:'查看导出记录'}).click();
+    const saved = demo.waitForEvent('download');
+    await demo.getByRole('button', {name:'下载核对记录'}).click();
+    const file = await saved;
+    assert.equal(file.suggestedFilename(), '格力电器-2023-现金流核对.md');
+    const markdown = await demo.evaluate(() => window.generatedReport.text());
+    assert.match(markdown, /56,398,426,354.17/);
+    assert.match(markdown, /6\/8 恢复为 8\/8/);
+    assert.equal((markdown.match(/#page=205/g) ?? []).length, 14);
+    await demo.getByRole('button', {name:'开始一次新核对'}).click();
+    await demo.getByRole('button', {name:'用这份年报开始'}).click();
+    assert.equal(await confirm.isEnabled(), true);
+    await confirm.click();
+    assert.match(await demo.locator('.chart-result').innerText(), /293.69 亿元.*0.00 元/);
+    assert.deepEqual(errors, []);
+    report.checks.push({page:'profit-trace/', width, mode:'normal and correction flows, evidence and export', passed:true});
+    await demo.close();
+  }
   const motion = await browser.newPage({viewport:{width:768, height:900}, reducedMotion:'no-preference'});
   await motion.goto(base + 'panji/', {waitUntil:'networkidle'});
   await motion.locator('.case-nav a[href="#limits"]').click();

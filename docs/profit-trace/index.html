@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f9f7">
+  <meta name="description" content="利润去哪了。用格力电器公开年报，体验从核对合并报表到逐项对账、查阅原文、导出核对记录的流程。">
+  <title>利润去哪了｜年报现金流核对助手</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css?v=20261201">
+  <link rel="stylesheet" href="workbench.css?v=20261203-ledger">
+  <script defer src="report-data.js?v=20261201"></script>
+  <script defer src="workbench.js?v=20261203-ledger"></script>
+</head>
+<body class="cash-app">
+  <a class="skip-link" href="#desk">跳到工作台</a>
+  <header class="cash-header">
+    <div class="cash-shell cash-header-inner">
+      <a class="cash-brand" href="./"><span class="brand-glyph" aria-hidden="true"><i></i><i></i><i></i></span>利润去哪了</a>
+      <nav aria-label="演示导航"><a href="#desk">年报核对</a><a href="#product">项目说明</a><a href="../#profit-trace">作品集</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="cash-shell cash-intro" aria-labelledby="cash-title">
+      <div class="intro-copy">
+        <p class="cash-context">年报现金流核对助手 <span>公开样例</span></p>
+        <h1 id="cash-title">利润涨了，<br><span>现金怎么少了？</span></h1>
+        <p class="cash-lead">从合并净利润到经营现金流，沿着 14 项调整逐笔核对。金额、口径和解释，都能回到年报原页。</p>
+        <a class="intro-link" href="#desk">开始核对格力年报</a>
+        <p class="intro-detail">合并口径 <span>·</span> 精确到分 <span>·</span> 保留原文出处</p>
+      </div>
+      <aside class="annual-brief" aria-label="格力电器2024年度合并报表摘要">
+        <div class="brief-heading"><div><span class="report-code">000651.SZ</span><h2>格力电器</h2></div><span class="report-year">2024<span>年度报告</span></span></div>
+        <div class="brief-metric"><span>合并净利润</span><div><strong>323.71<small>亿元</small></strong><span class="change positive">+16.78%</span></div><div class="metric-track" aria-hidden="true"><i style="width:100%"></i></div></div>
+        <div class="brief-metric"><span>经营现金流净额</span><div><strong>293.69<small>亿元</small></strong><span class="change negative">−47.93%</span></div><div class="metric-track cash-track" aria-hidden="true"><i style="width:90.73%"></i></div></div>
+        <p class="brief-foot">金额为本期值，百分比为同比变化。横条按本期金额等比例展示。</p>
+      </aside>
+    </section>
+
+    <div class="cash-shell edition-note"><p><strong>当前为网页演示。</strong>体验固定年报的规则查证；DeepSeek 问答与自定义 PDF 上传在本机完整版运行。</p><a href="#editions">查看版本功能</a></div>
+
+    <section class="cash-shell desk" id="desk" aria-label="年报核对工作台">
+      <div class="desk-heading"><div><p class="cash-context">核对工作台</p><h2>从同一份年报开始</h2></div><span>格力电器 <span aria-hidden="true">/</span> 2024</span></div>
+      <ol class="steps" aria-label="核对进度">
+        <li><button type="button" data-step="0" aria-current="step"><span aria-hidden="true">1</span>选年报</button></li>
+        <li><button type="button" data-step="1" disabled><span aria-hidden="true">2</span>核对金额</button></li>
+        <li><button type="button" data-step="2" disabled><span aria-hidden="true">3</span>查证差异</button></li>
+        <li><button type="button" data-step="3" disabled><span aria-hidden="true">4</span>导出记录</button></li>
+      </ol>
+      <div class="desk-body" id="step-body">
+        <div class="report-layout">
+          <div>
+            <h2 tabindex="-1">选择一份年报</h2>
+            <p class="desk-description">取同一报告的本期和上期列，先确认主体、年度与合并口径，再核对现金流差额。</p>
+            <div class="report-ticket">
+              <div class="file-glyph" aria-hidden="true"><span>PDF</span></div>
+              <div><strong>格力电器 2024 年年度报告</strong><p>巨潮资讯网 <span>·</span> 248 页 <span>·</span> 2025 年 4 月披露</p></div>
+              <a href="https://static.cninfo.com.cn/finalpage/2025-04-28/1223330631.PDF" target="_blank" rel="noopener">披露原件</a>
+            </div>
+            <div class="desk-actions">
+              <button class="cash-button accent" type="button" data-action="start" disabled>用这份年报开始</button>
+              <button class="cash-button quiet" type="button" data-action="practice" disabled>练习修正口径</button>
+            </div>
+            <noscript><p>启用 JavaScript 后可体验核对流程。年报原件与产品案例可直接查看。</p></noscript>
+          </div>
+          <aside class="story-panel" aria-label="样例中的变化">
+            <p class="panel-label">这一轮看什么</p>
+            <h3>先对口径，<br>再看差额。</h3>
+            <ol class="review-points"><li>核对 4 项报表指标的两年金额</li><li>逐项加总 14 笔现金流调节</li><li>回看管理层解释与应收附注</li></ol>
+            <footer>也可以先体验一次「归母 / 合并」口径纠错。</footer>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="cash-shell product-note" id="product" aria-labelledby="product-title">
+      <div><p class="cash-context">设计与验证</p><h2 id="product-title">查证过程，<br>和结论一起保留。</h2><p class="section-aside">2026 青年 AI 黑客松<br>支付宝遴选推荐 · 获邀投稿</p></div>
+      <dl>
+        <div><dt>选题</dt><dd>投资者和财报学习者看到利润与经营现金流的方向不一致，需要在报表与附注之间多次来回。首版从核对一份带文字层的 A 股年报做起。</dd></div>
+        <div><dt>我的工作</dt><dd>设计合并口径确认、精确到分的加总校验、从瀑布图回看原页的交互，以及修改数据后重新计算和导出的流程。</dd></div>
+        <div><dt>真实模型验证</dt><dd>2026 年 12 月 2 日，本机 DeepSeek 全流程验收通过：分析和问答各实际请求 2 次，3 条摘要引用核验通过，两年现金流调节残差均为 0.00 元；导出的研究包保留原 PDF 与问答记录。验证使用固定公开年报样例。</dd></div>
+      </dl>
+    </section>
+    <section class="cash-shell edition-section" id="editions" aria-labelledby="editions-title">
+      <div class="edition-title"><div><p class="cash-context">使用方式</p><h2 id="editions-title">网页先体验，本机做完整查证。</h2></div><span>两种版本，分工清楚</span></div>
+      <div class="edition-table-wrap"><table class="edition-table">
+        <thead><tr><th scope="col">功能</th><th scope="col">当前网页演示</th><th scope="col">本机完整版</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">年报输入</th><td>格力电器 2024 年报固定样例</td><td>公开样例或上传带文字层的 PDF</td></tr>
+          <tr><th scope="row">金额核对与原文查证</th><td>体验规则核对、修正口径和查看原文</td><td>解析 PDF、运行规则查证并核对金额</td></tr>
+          <tr><th scope="row">DeepSeek</th><td>本页提供规则演示</td><td>配置本人接口后，进行分析与带引用问答</td></tr>
+          <tr><th scope="row">导出</th><td>样例核对记录 Markdown</td><td>报告及含原 PDF、问答与引用的研究包</td></tr>
+        </tbody>
+      </table></div>
+      <p>本机版已用固定公开样例完成真实模型全流程核验；跨公司年报版式适配仍在继续验证。</p>
+    </section>
+  </main>
+  <footer class="cash-shell cash-footer"><span>周俊涛 · AI 产品作品集</span><a href="../#work">查看其他项目</a></footer>
+  <dialog id="source-dialog" class="source-dialog" aria-labelledby="source-title">
+    <div class="source-top"><div><p class="cash-context" id="source-page"></p><h2 id="source-title">年报原文</h2></div><form method="dialog"><button class="cash-button quiet" type="submit" autofocus>关闭</button></form></div>
+    <div class="source-body" id="source-body"></div>
+  </dialog>
+</body>
+</html>

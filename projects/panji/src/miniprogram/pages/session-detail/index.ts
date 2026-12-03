@@ -1,6 +1,6 @@
 import { load, current, command, notify, toast, confirm, importVideo, videoUrl, isCloud, id, resultLabels } from '../../services/store';
-import { VIDEO_LIMIT_LABEL, Video } from '../../../shared/domain';
-import { linkedProject } from '../../../shared/projects';
+import { canCheckRouteGoal, RouteGoalResult, VIDEO_LIMIT_LABEL, Video } from '../../../shared/domain';
+import { linkedProject, routeGoalResultLabels } from '../../../shared/projects';
 import { recentGrades } from '../../../shared/quick-record';
 
 interface InlineClip { _id: string; playerId: string; url: string; loading: boolean; error: string; durationLabel: string }
@@ -14,13 +14,15 @@ function inlineClip(video: Video): InlineClip {
     error: local && !url ? '本机视频文件不可用，请从相册重新导入。' : '', durationLabel: clipLabel(video.durationSec) };
 }
 Page({
-  sessionId: '', requestId: id(), requestedProjectId: '', pageVisible: false, reloadGeneration: 0, playingInlineId: '',
+  sessionId: '', requestId: id(), requestedProjectId: '', requestedAttemptId: '', pageVisible: false, reloadGeneration: 0, playingInlineId: '',
   data: { loading: true, error: '', session: null as any, attempts: [] as any[], videoCount: 0, goals: [] as any[],
     sessionClips: [] as InlineClip[], videoLimitLabel: VIDEO_LIMIT_LABEL,
     formOpen: false, attemptNotesOpen: false, editAttempt: '', busy: false, uploading: false, progress: 0,
     projectOptions: [{ _id: '', label: '不关联项目' }] as any[], projectIndex: 0, recentGrades: [] as string[],
     attempt: { routeLabel: '', gradeLabel: '', result: 'unknown', notes: '', projectId: '' } },
-  onLoad(query: Record<string, string>) { this.sessionId = query.id || ''; this.requestedProjectId = query.projectId || ''; },
+  onLoad(query: Record<string, string>) {
+    this.sessionId = query.id || ''; this.requestedProjectId = query.projectId || ''; this.requestedAttemptId = query.focusAttemptId || '';
+  },
   async onShow() {
     this.pageVisible = true;
     if (this.data.uploading) return;
@@ -29,6 +31,9 @@ Page({
     if (this.requestedProjectId && !this.data.error) { const projectId = this.requestedProjectId; this.requestedProjectId = '';
       const project = current().projects?.find(p => p._id === projectId && p.gymId === this.data.session?.gymId && p.status !== 'archived');
       if (project) { this.addAttempt(); this.applyProject(project._id); }
+    }
+    if (this.requestedAttemptId && !this.data.error) {
+      this.focusAttempt(this.requestedAttemptId); this.requestedAttemptId = '';
     }
   },
   onHide() { this.pageVisible = false; this.reloadGeneration++; this.pauseInlineVideos(); },
@@ -44,18 +49,27 @@ Page({
       const ready = state.videos.filter(v => v.ownerId === state.ownerId && v.sessionId === this.sessionId && v.status === 'ready');
       const attempts = state.attempts.filter(a => a.ownerId === state.ownerId && a.sessionId === this.sessionId);
       const attemptIds = new Set(attempts.map(a => a._id));
+      const goals = state.goals.filter(g => g.ownerId === state.ownerId);
       this.setData({ session,
         attempts: attempts.sort((a, b) => a.ordinal - b.ordinal).map(a => {
           const project = linkedProject(state, a);
           const clips = ready.filter(v => v.attemptId === a._id).map(inlineClip);
-          return { ...a, linkedProjectId: project?._id || '', projectLabel: project?.routeLabel || '', resultLabel: resultLabels[a.result], videos: clips.length, clips };
+          const checked = goals.find(g => g.route?.checks.some(check => check.attemptId === a._id));
+          const goal = checked || goals.find(g => canCheckRouteGoal(state, g, a));
+          const check = checked?.route?.checks.find(item => item.attemptId === a._id);
+          const routeGoal = goal ? { id: goal._id, text: goal.text, metric: goal.metric,
+            question: goal.followupQuestion, resultLabel: check ? routeGoalResultLabels[check.result] : '' } : null;
+          return { ...a, linkedProjectId: project?._id || '', projectLabel: project?.routeLabel || '', resultLabel: resultLabels[a.result], videos: clips.length, clips, routeGoal };
         }), recentGrades: recentGrades(state, session.gymId, 6),
         videoCount: ready.length, sessionClips: ready.filter(v => !v.attemptId || !attemptIds.has(v.attemptId)).map(inlineClip),
-        goals: state.goals.filter(g => g.status === 'active') });
+        goals: goals.filter(g => !g.route && g.status === 'active') });
       this.updateProjectOptions();
       for (const video of ready) if (isCloud() && !video.localOnly) void this.resolveInlineVideo(video, generation);
     } catch (e) { if (this.pageVisible && generation === this.reloadGeneration) this.setData({ error: (e as Error).message, session: null, attempts: [], sessionClips: [], videoCount: 0 }); }
     finally { if (this.pageVisible && generation === this.reloadGeneration) this.setData({ loading: false }); }
+  },
+  focusAttempt(attemptId: string) {
+    if (this.data.attempts.some(a => a._id === attemptId)) wx.pageScrollTo({ selector: '#attempt-' + attemptId, duration: 250 });
   },
   allInlineClips(): InlineClip[] { return [...this.data.attempts.flatMap((a: any) => a.clips || []), ...this.data.sessionClips]; },
   pauseInlineVideos(except = '') {
@@ -133,9 +147,10 @@ Page({
   async persistAttempt(keepOpen: boolean) {
     if (this.data.busy) return; this.setData({ busy: true });
     try { const projectId = this.data.attempt.projectId;
-      await command('attempt.save', { ...this.data.attempt, sessionId: this.sessionId, id: this.data.editAttempt || undefined }, this.requestId);
+      const saved = await command('attempt.save', { ...this.data.attempt, sessionId: this.sessionId, id: this.data.editAttempt || undefined }, this.requestId);
       this.setData({ formOpen: false }); await this.reload();
       if (keepOpen) { this.addAttempt(); if (current().projects?.some(p => p._id === projectId && p.status !== 'archived')) this.applyProject(projectId); }
+      else if (this.data.attempts.some(a => a._id === saved._id && a.routeGoal && !a.routeGoal.resultLabel)) this.focusAttempt(saved._id);
       toast(keepOpen ? '已保存，继续下一条' : '尝试已记录'); }
     catch (e) { notify(e); } finally { this.setData({ busy: false }); }
   },
@@ -155,6 +170,19 @@ Page({
     catch (e) { notify(e, 'video'); } finally { this.setData({ uploading: false }); }
   },
   review() { wx.navigateTo({ url: '/pages/review/index?sessionId=' + this.sessionId }); },
+  async checkRouteGoal(e: any) {
+    if (this.data.busy) return;
+    const { goal, attempt } = e.currentTarget.dataset;
+    const results: RouteGoalResult[] = ['met', 'not_met', 'not_practised'];
+    this.setData({ busy: true });
+    try {
+      const chosen = await wx.showActionSheet({ itemList: results.map(result => routeGoalResultLabels[result]) }).catch(() => null);
+      const result = chosen && results[chosen.tapIndex];
+      if (!result) return;
+      await command('goal.route.check', { id: goal, attemptId: attempt, result });
+      await this.reload(); toast('已记到这次尝试');
+    } catch (e) { notify(e); } finally { this.setData({ busy: false }); }
+  },
   async followup(e: any) {
     try {
       const chosen = await wx.showActionSheet({ itemList: ['本次做到了', '本次没有完成', '暂不核对'] });

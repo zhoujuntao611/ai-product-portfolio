@@ -15,9 +15,16 @@
       <button class="fold-row" bindtap="toggleAttemptNotes"><text>{{attempt.notes ? '尝试备注' : '补充一句备注'}} <text class="tiny">· 选填</text></text><text class="fold-symbol">{{attemptNotesOpen ? '−' : '＋'}}</text></button><textarea wx:if="{{attemptNotesOpen}}" class="textarea attempt-notes" value="{{attempt.notes}}" data-field="notes" bindinput="field" maxlength="1000" placeholder="动作、感受或想回看的地方" />
       <view class="actions"><button class="outline" bindtap="saveAttempt" loading="{{busy}}" disabled="{{busy}}">保存</button><button class="primary" bindtap="saveAndContinue" disabled="{{busy}}">保存并继续</button></view>
     </view>
-    <view wx:for="{{attempts}}" wx:key="_id" class="card attempt-card">
+    <view wx:for="{{attempts}}" wx:key="_id" class="card attempt-card" id="attempt-{{item._id}}">
       <view class="row"><view class="attempt-number">{{item.ordinal}}</view><view class="grow"><view class="card-title">{{item.routeLabel}}</view><view class="muted">{{item.gradeLabel || '未填难度'}} · {{item.gradeSystem}}</view></view><text class="badge {{item.result === 'failed' ? 'warm' : ''}}">{{item.resultLabel}}</text></view>
       <view wx:if="{{item.notes}}" class="body-copy spaced">{{item.notes}}</view><view wx:if="{{item.linkedProjectId}}" class="project-tag" data-id="{{item.linkedProjectId}}" bindtap="openProject">↗ {{item.projectLabel}} · 查看项目</view>
+      <view wx:if="{{item.routeGoal}}" class="sheet spaced">
+        <view class="row between"><text class="tiny">复练目标</text><text wx:if="{{item.routeGoal.resultLabel}}" class="badge">{{item.routeGoal.resultLabel}}</text></view>
+        <view class="body-copy">{{item.routeGoal.text}}</view>
+        <view wx:if="{{item.routeGoal.metric}}" class="muted">核对标准 · {{item.routeGoal.metric}}</view>
+        <view wx:if="{{item.routeGoal.question}}" class="tiny">{{item.routeGoal.question}}</view>
+        <button wx:if="{{!item.routeGoal.resultLabel}}" class="outline small spaced" data-goal="{{item.routeGoal.id}}" data-attempt="{{item._id}}" bindtap="checkRouteGoal" disabled="{{busy}}">用这把核对</button>
+      </view>
       <view wx:if="{{item.clips.length}}" class="inline-clips">
         <view wx:for="{{item.clips}}" wx:for-item="clip" wx:key="_id" class="inline-clip">
           <video wx:if="{{clip.url}}" class="inline-video" id="{{clip.playerId}}" data-id="{{clip._id}}" src="{{clip.url}}" controls autoplay="{{false}}" show-center-play-btn enable-progress-gesture object-fit="contain" bindplay="inlinePlay" binderror="inlineError" />
@@ -39,7 +46,7 @@
       </view>
       <view class="row between"><view><view class="card-title">留住这次尝试</view><view class="tiny">{{videoLimitLabel}}</view></view></view><view wx:if="{{uploading}}" class="notice">正在保存 {{progress}}% · 请保持前台</view><button class="secondary full-width spaced" bindtap="video" loading="{{uploading}}" disabled="{{uploading}}">＋ 导入视频</button><view class="hint">仅当前设备，换机或清缓存可能丢失，请保留原片。</view>
     </view>
-    <view wx:if="{{goals.length}}" class="section-title">核对上次的小目标</view><view wx:for="{{goals}}" wx:key="_id" class="card goal-panel"><view class="body-copy">{{item.text}}</view><button class="outline small spaced" data-id="{{item._id}}" bindtap="followup">用本次训练核对</button></view>
+    <view wx:if="{{goals.length}}" class="section-title">核对上次的小目标</view><view wx:for="{{goals}}" wx:key="_id" class="card goal-panel"><view class="body-copy">{{item.text}}</view><view wx:if="{{item.metric}}" class="muted">核对标准 · {{item.metric}}</view><view wx:if="{{item.followupQuestion}}" class="tiny">{{item.followupQuestion}}</view><button class="outline small spaced" data-id="{{item._id}}" bindtap="followup">用本次训练核对</button></view>
     <button class="primary full-width spaced" bindtap="review">训练复盘 →</button><button class="link remove-training" bindtap="remove">删除这次训练</button>
   </block>
 </view><privacy-consent />

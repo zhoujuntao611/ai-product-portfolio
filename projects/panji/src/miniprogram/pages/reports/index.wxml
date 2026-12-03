@@ -1,0 +1,90 @@
+<view class="page report-page">
+  <view class="row between report-top">
+    <view class="page-title">训练报告</view>
+    <picker range="{{gyms}}" range-key="name" value="{{gymIndex}}" bindchange="setGym" disabled="{{loading || sharing || !report}}">
+      <view class="report-scope">{{gyms[gymIndex].name}} ⌄</view>
+    </picker>
+  </view>
+  <view class="report-tabs">
+    <button class="{{period === 'week' ? 'active' : ''}}" bindtap="setPeriod" data-period="week" disabled="{{loading || sharing || !report}}">周报</button>
+    <button class="{{period === 'month' ? 'active' : ''}}" bindtap="setPeriod" data-period="month" disabled="{{loading || sharing || !report}}">月报</button>
+  </view>
+
+  <view wx:if="{{loading}}" class="notice">正在整理报告…</view>
+  <view wx:elif="{{error}}" class="error-box">{{error}}<button class="link" bindtap="reload">重新读取</button></view>
+  <block wx:elif="{{report}}">
+    <view class="row between report-period">
+      <button class="link" bindtap="move" data-step="-1" disabled="{{!report.hasEarlier || sharing}}">← 上一期</button>
+      <view class="tiny">{{report.card.periodLabel}}</view>
+      <button class="link" bindtap="move" data-step="1" disabled="{{!offset || sharing}}">下一期 →</button>
+    </view>
+    <view class="report-dates">{{report.card.dates}}</view>
+
+    <view wx:if="{{!report.sessionCount}}" class="card empty">
+      <view class="empty-title">本期暂无训练记录</view>
+      <button class="outline" bindtap="record">去记录</button>
+    </view>
+    <block wx:else>
+      <view class="report-summary">
+        <view class="report-summary-title">{{report.card.title}}</view>
+        <view class="report-tiles">
+          <view wx:for="{{report.card.tiles}}" wx:key="label" class="report-tile">
+            <view class="report-value">{{item.value === null ? '—' : item.value}}<text wx:if="{{item.value !== null}}" class="report-unit">{{item.unit}}</text></view>
+            <view class="report-tile-label">{{item.label}}</view>
+          </view>
+        </view>
+        <view class="report-basis">
+          <text wx:if="{{report.card.completion.known}}">{{report.card.completion.completed}} / {{report.card.completion.known}} 次已知结果完成</text>
+          <text wx:if="{{report.card.completion.unknown}}">{{report.card.completion.unknown}} 次结果未知</text>
+          <text wx:if="{{report.card.missingDuration}}">{{report.card.missingDuration}} 次时长未填</text>
+        </view>
+      </view>
+      <view class="card report-section">
+        <view class="card-title">{{report.card.activityTitle}}</view>
+        <view class="report-chart">
+          <view wx:for="{{report.card.plot}}" wx:key="label" class="report-column">
+            <view class="report-bar-track">
+              <view class="{{item.count ? 'report-bar' : 'report-bar zero'}}" style="height:{{item.count ? item.percent : 2}}%">
+                <text wx:if="{{item.count}}" class="report-bar-count">{{item.count}}</text>
+              </view>
+            </view>
+            <text class="tiny">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="card report-section">
+        <view class="card-title">同进度对比 · 各 {{report.comparison.days}} 天</view>
+        <view class="tiny report-range-label">所选期 {{report.comparison.currentDates}}</view>
+        <view class="tiny report-range-label">上一期 {{report.comparison.previousDates}}</view>
+        <block wx:if="{{report.comparison.canCompare}}">
+          <view class="report-compare report-compare-heading"><text>指标</text><text>所选期</text><text>上一期</text><text>变化</text></view>
+          <view wx:for="{{report.comparison.rows}}" wx:key="label" class="report-compare">
+            <text>{{item.label}}</text><text>{{item.current}}</text><text>{{item.previous}}</text><text>{{item.delta}}</text>
+          </view>
+          <view wx:if="{{report.comparison.missingTime}}" class="tiny report-range-label">部分训练时长未填，变化一栏留空。</view>
+        </block>
+        <view wx:else class="muted spaced">{{report.comparison.previousSessions ? '所选期的对比日期暂无训练记录。' : '上一期的对比日期暂无训练记录。'}}</view>
+      </view>
+      <view class="card report-section">
+        <view class="row between"><view class="card-title">同线复练</view><view class="tiny">{{report.card.practice.total}} 次核对</view></view>
+        <view wx:if="{{report.card.practice.total}}" class="practice-results">
+          <view><text>{{report.card.practice.met}}</text><view class="tiny">达成</view></view>
+          <view><text>{{report.card.practice.not_met}}</text><view class="tiny">未达成</view></view>
+          <view><text>{{report.card.practice.not_practised}}</text><view class="tiny">本次未练</view></view>
+        </view>
+        <view wx:else class="muted spaced">本期暂无复练核对记录。</view>
+      </view>
+    </block>
+    <view wx:if="{{report.next}}" class="card report-next">
+      <view class="card-title">下次继续 · {{report.next.routeLabel}}</view>
+      <view class="body-copy spaced">{{report.next.text}}</view>
+      <view wx:if="{{report.next.metric}}" class="muted">核对标准 · {{report.next.metric}}</view>
+      <button class="outline small spaced" bindtap="openGoal">去这条线 →</button>
+    </view>
+    <block wx:if="{{report.sessionCount}}">
+      <button class="secondary full-width" bindtap="share" disabled="{{sharing}}" loading="{{sharing}}">生成分享图</button>
+      <view class="tiny share-caption">分享图仅包含日期与汇总数据。</view>
+      <canvas class="report-share-canvas" id="report-share-canvas" type="2d" aria-hidden="true" />
+    </block>
+  </block>
+</view>

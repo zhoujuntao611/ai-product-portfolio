@@ -43,6 +43,12 @@ export interface Review extends Base {
 export interface Goal extends Base {
   reviewId: string | null; text: string; status: 'active' | 'completed' | 'skipped' | 'cancelled';
   followupSessionId: string | null; userFeedback: string;
+  metric?: string; followupQuestion?: string;
+  route?: { projectId: string; sourceAttemptId: string; sourceSessionId: string; checks: RouteGoalCheck[] };
+}
+export type RouteGoalResult = 'met' | 'not_met' | 'not_practised';
+export interface RouteGoalCheck {
+  attemptId: string; sessionId: string; result: RouteGoalResult; checkedAt: string;
 }
 export interface Consent { privacyVersion: string; privacyAt: string; aiVersion: string; aiAt: string }
 export interface Operation { id: string; fingerprint: string; value: unknown }
@@ -90,7 +96,8 @@ function text(data: Record<string, unknown>, key: string, max: number, required 
   ensure(raw === undefined || typeof raw === 'string', 'VALIDATION_ERROR', '请检查文字格式');
   const value = (raw as string || '').trim();
   const labels: Record<string, string> = { name: '岩馆名称', city: '城市', gradeSystem: '难度体系', notes: '备注', trainingNotes: '训练内容', feeling: '训练感受',
-    routeLabel: '线路标识', gradeLabel: '难度标签', text: '目标', summary: '复盘内容', feedback: '反馈', userFeedback: '目标反馈' };
+    routeLabel: '线路标识', gradeLabel: '难度标签', text: '目标', summary: '复盘内容', feedback: '反馈', userFeedback: '目标反馈',
+    metric: '核对标准', followupQuestion: '核对问题' };
   ensure((!required || value.length > 0) && value.length <= max, 'VALIDATION_ERROR', `${labels[key] || '内容'}${!value.length ? '还没有填写' : `超过 ${max} 字限制`}`);
   return value;
 }
@@ -208,11 +215,39 @@ function invalidate(state: State, sessionId: string, deleted = false): void {
   for (const g of state.goals.filter(g => g.reviewId && reviewIds.has(g.reviewId))) {
     if (g.status === 'active') g.status = 'cancelled';
     // Goals may contain copied source text. Remove derived text when its source is deleted.
-    if (deleted) { g.text = '来源记录已删除'; g.userFeedback = ''; }
+    if (deleted) { g.text = '来源记录已删除'; g.userFeedback = ''; delete g.metric; delete g.followupQuestion; }
   }
   // Cached responses must not retain deleted or outdated record contents.
   state.operations = [];
 }
+
+export function canCheckRouteGoal(state: State, goal: Goal, attempt: Attempt): boolean {
+  const route = goal.route;
+  if (!route || goal.status !== 'active' || goal.ownerId !== state.ownerId || attempt.ownerId !== state.ownerId
+      || attempt.projectId !== route.projectId || attempt.sessionId === route.sourceSessionId
+      || attempt.createdAt < goal.createdAt || route.checks.some(check => check.attemptId === attempt._id)) return false;
+  const project = (state.projects || []).find(p => p._id === route.projectId && p.ownerId === state.ownerId);
+  const session = state.sessions.find(s => s._id === attempt.sessionId && s.ownerId === state.ownerId);
+  return !!project && project.status !== 'archived' && !!session
+    && session.gymId === project.gymId && session.sessionDate >= todayShanghai(goal.createdAt);
+}
+
+function removeRouteChecks(state: State, remove: (check: RouteGoalCheck) => boolean, now: string): void {
+  for (const goal of state.goals) {
+    const route = goal.route;
+    if (!route) continue;
+    const remaining = route.checks.filter(check => !remove(check));
+    if (remaining.length === route.checks.length) continue;
+    route.checks = remaining;
+    goal.followupSessionId = remaining[remaining.length - 1]?.sessionId || null;
+    goal.updatedAt = now;
+    if (goal.status !== 'completed' || remaining.some(check => check.result === 'met')) continue;
+    const exists = (state.projects || []).some(project => project._id === route.projectId);
+    const another = state.goals.some(g => g !== goal && g.route?.projectId === route.projectId && g.status === 'active');
+    goal.status = exists && !another ? 'active' : 'cancelled';
+  }
+}
+
 export function execute(original: State, cmd: Command, ctx: Context): { state: State; value: unknown } {
   ensure(original.ownerId === ctx.ownerId, 'FORBIDDEN', '无权访问数据');
   ensure(typeof cmd.requestId === 'string' && /^[\w-]{8,100}$/.test(cmd.requestId), 'VALIDATION_ERROR', '请求编号无效');
@@ -284,6 +319,8 @@ export function execute(original: State, cmd: Command, ctx: Context): { state: S
     case 'project.delete': {
       const project = own(state.projects || [], d.id, ctx);
       state.projects = (state.projects || []).filter(p => p._id !== project._id);
+      const activeGoal = state.goals.find(g => g.route?.projectId === project._id && g.status === 'active');
+      if (activeGoal) { activeGoal.status = 'cancelled'; activeGoal.updatedAt = ctx.now; }
       // A missing project is a logical unlink. Preserve historical attempt records and avoid a large cloud transaction.
       state.operations = []; value = { deletedId: project._id }; break;
     }
@@ -313,7 +350,8 @@ export function execute(original: State, cmd: Command, ctx: Context): { state: S
       invalidate(state, s._id, true);
       state.sessions = state.sessions.filter(x => x._id !== s._id); state.attempts = state.attempts.filter(x => x.sessionId !== s._id);
       for (const v of state.videos.filter(x => x.sessionId === s._id)) { v.sessionId = null; v.attemptId = null; if (d.deleteVideos === true) v.status = 'deleting'; }
-      for (const g of state.goals.filter(g => g.followupSessionId === s._id)) { g.followupSessionId = null; g.userFeedback = ''; if (g.status === 'completed' || g.status === 'skipped') g.status = 'active'; }
+      removeRouteChecks(state, check => check.sessionId === s._id, ctx.now);
+      for (const g of state.goals.filter(g => !g.route && g.followupSessionId === s._id)) { g.followupSessionId = null; g.userFeedback = ''; if (g.status === 'completed' || g.status === 'skipped') g.status = 'active'; }
       value = { deletedId: s._id }; break;
     }
     case 'attempt.save': {
@@ -335,11 +373,13 @@ export function execute(original: State, cmd: Command, ctx: Context): { state: S
         notes: text(d, 'notes', 1000), updatedAt: ctx.now };
       if (projectId) a.projectId = projectId; else delete a.projectId;
       if (old) state.attempts[state.attempts.indexOf(old)] = a; else state.attempts.push(a);
+      if (old && old.projectId !== a.projectId) removeRouteChecks(state, check => check.attemptId === a._id, ctx.now);
       touchSession(s._id); value = a; break;
     }
     case 'attempt.delete': {
       const a = own(state.attempts, d.id, ctx); state.attempts = state.attempts.filter(x => x._id !== a._id);
       for (const v of state.videos.filter(x => x.attemptId === a._id)) v.attemptId = null;
+      removeRouteChecks(state, check => check.attemptId === a._id, ctx.now);
       touchSession(a.sessionId); value = { deletedId: a._id }; break;
     }
     case 'video.reserve': {
@@ -454,14 +494,43 @@ export function execute(original: State, cmd: Command, ctx: Context): { state: S
       for (const g of state.goals.filter(g => g.reviewId === r._id)) { g.reviewId = null; }
       state.operations = []; value = { deletedId: r._id }; break;
     }
-    case 'goal.save': {
+    case 'goal.save':
+    case 'goal.route.save': {
       if (d.reviewId) { const r = own(state.reviews, d.reviewId, ctx); ensure(r.status === 'ready', 'VERSION_CONFLICT', '复盘已过期，请重新生成'); }
       const g: Goal = { ...base('goal', ctx), reviewId: (d.reviewId as string) || null, text: text(d, 'text', 240, true), status: 'active', followupSessionId: null, userFeedback: text(d, 'userFeedback', 500) };
+      const metric = text(d, 'metric', 160, cmd.action === 'goal.route.save');
+      const followupQuestion = text(d, 'followupQuestion', 160);
+      if (metric) g.metric = metric;
+      if (followupQuestion) g.followupQuestion = followupQuestion;
+      if (cmd.action === 'goal.route.save') {
+        const project = own(state.projects || [], d.projectId, ctx);
+        const source = own(state.attempts, d.sourceAttemptId, ctx);
+        const session = own(state.sessions, source.sessionId, ctx);
+        ensure(project.status !== 'archived' && source.projectId === project._id && session.gymId === project.gymId,
+          'VALIDATION_ERROR', '请选择这条线路中仍有效的参考尝试');
+        ensure(!state.goals.some(goal => goal.route?.projectId === project._id && goal.status === 'active'),
+          'VERSION_CONFLICT', '这条线路已有待复练目标');
+        g.route = { projectId: project._id, sourceAttemptId: source._id, sourceSessionId: session._id, checks: [] };
+      }
       state.goals.push(g); value = g; break;
+    }
+    case 'goal.route.check': {
+      const g = own(state.goals, d.id, ctx);
+      const a = own(state.attempts, d.attemptId, ctx);
+      ensure(g.route && canCheckRouteGoal(state, g, a), 'VALIDATION_ERROR', '请选择目标建立后这条线路的另一场训练中的新尝试');
+      ensure(d.result === 'met' || d.result === 'not_met' || d.result === 'not_practised',
+        'VALIDATION_ERROR', '请选择核对结果');
+      g.route.checks.push({ attemptId: a._id, sessionId: a.sessionId, result: d.result, checkedAt: ctx.now });
+      if (d.result === 'met') g.status = 'completed';
+      g.followupSessionId = a.sessionId; g.updatedAt = ctx.now; value = g; break;
     }
     case 'goal.followup': {
       const g = own(state.goals, d.id, ctx);
       ensure(['completed', 'skipped', 'active', 'cancelled'].includes(d.status as string), 'VALIDATION_ERROR', '目标状态无效');
+      if (g.route) {
+        ensure(d.status === 'cancelled' && g.status === 'active', 'VALIDATION_ERROR', '请从这条线路的尝试卡片核对目标');
+        g.status = 'cancelled'; g.updatedAt = ctx.now; value = g; break;
+      }
       if (d.status === 'completed' || d.status === 'skipped') {
         const session = own(state.sessions, d.sessionId, ctx);
         ensure(session.sessionDate >= todayShanghai(g.createdAt), 'VALIDATION_ERROR', '请选择目标建立当天或之后的训练');

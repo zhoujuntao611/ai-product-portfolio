@@ -1,7 +1,10 @@
-import { Attempt, RouteProject, State } from './domain';
+import { Attempt, RouteGoalResult, RouteProject, State } from './domain';
 
 export const projectStatusLabels: Record<RouteProject['status'], string> = {
   active: '下次继续', completed: '已完成', archived: '已归档',
+};
+export const routeGoalResultLabels: Record<RouteGoalResult, string> = {
+  met: '达成', not_met: '未达成', not_practised: '本次未练',
 };
 
 export function linkedProject(state: State, attempt: Attempt): RouteProject | undefined {
@@ -25,10 +28,12 @@ export function projectSummaries(state: State, gymId = '') {
   return (state.projects || []).filter(p => p.ownerId === state.ownerId && (!gymId || p.gymId === gymId)).map(project => {
     const history = projectHistory(state, project._id);
     const attempts = history.flatMap(h => h.attempts);
+    const last = history[0]?.attempts;
     return { ...project, gymName: state.gyms.find(g => g._id === project.gymId && g.ownerId === state.ownerId)?.name || '原岩馆',
       statusLabel: projectStatusLabels[project.status], sessionCount: history.length, attemptCount: attempts.length,
       completedCount: attempts.filter(a => a.result === 'completed').length,
       videoCount: history.reduce((n, h) => n + h.videoCount, 0), lastDate: history[0]?.session.sessionDate || '',
+      lastAttemptId: last?.[last.length - 1]?._id || '',
       lastNotes: history.flatMap(h => [...h.attempts].reverse()).find(a => a.notes)?.notes || '',
     };
   }).sort((a, b) => (b.lastDate || b.createdAt).localeCompare(a.lastDate || a.createdAt));

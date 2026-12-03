@@ -32,6 +32,7 @@ Page({
   search(e: any) { this.setData({ query: e.detail.value }); this.filter(); },
   filter() { const q = this.data.query.trim().toLowerCase(); this.setData({ sessions: this.data.allSessions.filter(s => !q || `${s.gymSnapshot.name} ${s.trainingNotes} ${s.sessionDate}`.toLowerCase().includes(q)) }); },
   projects() { wx.navigateTo({url:'/pages/projects/index'}); },
+  report() { wx.navigateTo({ url: '/pages/reports/index' }); },
   review() { wx.navigateTo({ url: '/pages/review/index' }); },
   videos() { wx.navigateTo({ url: '/pages/videos/index?unlinked=1' }); },
   mine() { wx.switchTab({ url: '/pages/mine/index' }); },

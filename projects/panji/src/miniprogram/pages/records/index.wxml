@@ -1,7 +1,7 @@
 <view class="page">
   <view class="row between"><view class="page-title">我的攀迹</view><view class="badge" bindtap="mine">{{local ? '本机' : '云端'}}</view></view>
   <view class="hero"><view class="hero-main">
-    <view class="hero-caption">本周</view>
+    <button class="hero-caption report-link" bindtap="report">本周报告 →</button>
     <view class="row hero-stats"><view><text class="hero-number">{{week.sessions}}</text><text class="hero-unit">次训练</text></view><view class="hero-rule"></view><view><text class="hero-number">{{week.minutes}}</text><text class="hero-unit">分钟</text></view></view>
     </view><view class="day-chart"><view wx:for="{{days}}" wx:key="date" class="day-column {{item.future ? 'future' : ''}} {{item.today ? 'today' : ''}}"><view class="day-count">{{item.count || ''}}</view><view class="day-track"><view class="day-bar" style="height:{{item.height}}rpx"></view></view><text>{{item.label}}</text></view></view>
   </view>

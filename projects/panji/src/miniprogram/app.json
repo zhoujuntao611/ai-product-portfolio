@@ -4,7 +4,7 @@
     "pages/session-edit/index", "pages/session-detail/index", "pages/gyms/index",
     "pages/review/index", "pages/videos/index", "pages/privacy/index",
     "pages/catalog/index", "pages/gym-picker/index", "pages/gym-detail/index",
-    "pages/projects/index", "pages/project-detail/index"
+    "pages/projects/index", "pages/project-detail/index", "pages/reports/index"
   ],
   "window": { "navigationBarTitleText": "攀迹", "navigationBarBackgroundColor": "#f6f5f0", "navigationBarTextStyle": "black", "backgroundColor": "#f6f5f0", "backgroundTextStyle": "dark" },
   "tabBar": {

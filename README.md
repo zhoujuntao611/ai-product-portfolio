@@ -1,8 +1,15 @@
 # 周俊涛｜AI 产品经理实习作品集
 
-围绕用户任务，完成产品流程、方案取舍、原型实现与评测验证。项目覆盖开源维护 Agent、客服知识工作流、订单分析和攀岩训练记录。
+[作品主页](https://zhoujuntao611.github.io/ai-product-portfolio/) · [公开履历](https://zhoujuntao611.github.io/ai-product-portfolio/profile/)
 
-[作品主页](https://zhoujuntao611.github.io/ai-product-portfolio/) · [公开履历](https://zhoujuntao611.github.io/ai-product-portfolio/profile/) · [技术能力与项目实践](docs/RESUME_EVIDENCE.md) · [运行与验证](docs/DEVELOPMENT.md)
+| 近期项目 | 产品取舍 |
+| --- | --- |
+| [论文论证审稿](docs/paper-review/index.html) | 把论文润色拆成逐条审稿，用程序核对数字、引用和锁定片段，由作者确认改动。 |
+| [PRD 工作台](docs/prd-workbench/index.html) | 先收集反馈依据，再起草和评审，保留首期范围的版本差异。 |
+| [攀迹](docs/panji/index.html) | 把已关联视频放到对应尝试，连接训练记录、复盘和下次目标。 |
+| [利润去哪了](docs/profit-trace/index.html) | 用公开年报体验合并口径核对、现金流调节、原页查证与导出。 |
+
+以下项目保留开发记录、源码与验收证据。[运行与验证](docs/DEVELOPMENT.md) · [技术实践](docs/RESUME_EVIDENCE.md)
 
 ## Oriel · 开源维护者 Agent
 

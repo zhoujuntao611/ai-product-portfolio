@@ -1,72 +1,117 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<meta name="description" content="周俊涛，北航信息与通信工程硕士，寻找 AI 产品经理实习。查看 Oriel、SupportFlow、MetricPilot 与攀迹的产品取舍、本人工作、源码和验证记录。">
-<title>周俊涛｜AI 产品经理实习作品集</title>
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/noto-sans-sc-subset.woff2?v=20261027purpose" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261027purpose">
-<link rel="stylesheet" href="home.css?v=20261026refine">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="description" content="周俊涛，北航硕士，AI 产品经理实习作品集。查看论文论证审稿、PRD 工作台、攀迹和「利润去哪了」的设计与验证。">
+  <title>周俊涛｜AI 产品作品集</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/noto-sans-sc-subset.woff2?v=20261027purpose" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=20261027purpose">
+  <link rel="stylesheet" href="home.css?v=20261202">
 </head>
-<body class="portfolio" id="top">
-<a class="skip-link" href="#main">跳到正文</a>
-<header class="site-header"><div class="container header-inner">
-<a class="identity" href="#top" aria-label="周俊涛的主页"><span class="identity-mark" aria-hidden="true">Z.</span>周俊涛</a>
-<nav aria-label="主导航"><a href="#work">项目</a><a href="profile/">履历</a><a href="#about">联系</a><a href="https://github.com/zhoujuntao611/ai-product-portfolio" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></nav>
-</div></header>
-<main class="container" id="main">
-<section class="home-intro" aria-labelledby="intro-title">
-<h1 id="intro-title">周俊涛 <span>AI 产品经理实习生</span></h1>
-<p class="intro-positioning">把用户任务做成<br class="desktop-break"><span>可验证的</span> AI 产品流程。</p>
-<p class="intro-description">北航信息与通信工程硕士。项目实践覆盖 Agent、知识工作流和数据分析，关注产品取舍与结果核验。</p>
-<ul class="capabilities" aria-label="实践方向"><li>AI Agent</li><li>产品流程</li><li>评测验证</li></ul>
-<div class="intro-actions"><a class="button primary" href="#oriel">查看主打项目 ↓</a><a class="button" href="profile/">履历概览</a><a class="inline-link" href="mailto:zhou_jun_tao@163.com">联系我 ↗</a></div>
-</section>
-<section class="work-section" id="work" aria-labelledby="work-title">
-<div class="section-heading"><h2 id="work-title">项目与产品判断</h2></div>
+<body class="folio" id="top">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="folio-wrap folio-header">
+    <a class="folio-brand" href="#top">周俊涛<span> / </span>作品集</a>
+    <nav aria-label="主导航">
+      <a href="#work">项目</a><a href="profile/">履历</a><a href="#contact">联系</a>
+    </nav>
+  </header>
+  <main class="folio-wrap" id="main">
+    <section class="home-intro" aria-labelledby="intro-title">
+      <div class="intro-copy">
+        <p class="intro-role">AI 产品经理实习</p>
+        <h1 id="intro-title">周俊涛</h1>
+        <p class="intro-description">北京航空航天大学信息与通信工程硕士在读。我做过科研审稿、需求评审和财报核对工具，做原型时也会用反例检查每一步是否可靠。</p>
+        <div class="intro-actions">
+          <a class="folio-button" href="#work">查看项目</a>
+          <a class="folio-text-link" href="profile/">履历概览</a>
+        </div>
+      </div>
+      <a class="intro-plate" href="profit-trace/" aria-label="体验利润去哪了，格力电器年报核对">
+        <div class="plate-meta"><span>年报核对 · 可交互演示</span><span>000651</span></div>
+        <strong class="plate-title">利润涨了，<br>现金怎么少了？</strong>
+        <div class="plate-metrics">
+          <div><span>合并净利润</span><strong>+16.78<small>%</small></strong></div>
+          <div><span>经营现金流</span><strong>−47.93<small>%</small></strong></div>
+        </div>
+        <div class="plate-footer"><span>格力电器 2024 年报 · 同比</span><span>进入工作台</span></div>
+      </a>
+    </section>
 
-<article class="project-entry featured" id="oriel" aria-labelledby="oriel-title">
-<div class="entry-copy">
-<div class="entry-heading"><p class="project-type"><span class="featured-label">主打项目</span> 维护者 MVP · 受控评测</p><h3 id="oriel-title">Oriel</h3><p class="entry-lead">开源维护者 Agent</p></div>
-<p class="entry-description">面向开源维护者，解决群聊反馈难跟进、AI 修复结果难验收的问题。</p>
-<dl class="entry-facts">
-<div><dt>我的工作</dt><dd>定义维护流程，设计实现 Pico Runtime 与 PicoBench，建立修复候选的回归验收机制。</dd></div>
-<div><dt>关键取舍</dt><dd>配置回归检查后，先复现问题，再在干净环境重放补丁；由维护者审查并决定合入。</dd></div>
-<div><dt>验证证据</dt><dd><a href="https://github.com/zhoujuntao611/ai-product-portfolio/blob/main/projects/oriel/EVIDENCE.md" target="_blank" rel="noopener noreferrer">修复回归验收、成本对照与会话调度实验 ↗</a></dd></div>
-</dl>
-<div class="entry-links"><a class="case-link" href="oriel/">查看产品案例 ↗</a><a class="inline-link" href="https://github.com/zhoujuntao611/ai-product-portfolio/tree/main/projects/oriel/source" target="_blank" rel="noopener noreferrer">源码 ↗</a></div>
-</div>
-<a class="project-cover oriel-cover" href="oriel/#preview" aria-label="查看 Oriel 从反馈到人工审查的流程"><p class="cover-caption"><span>ORIEL / 维护工作流</span><span>产品流程示意</span></p><ol class="oriel-flow"><li><span class="oriel-flow-number">01</span><span>群聊反馈 → Gitee Issue</span></li><li><span class="oriel-flow-number">02</span><span>修复环境生成补丁</span></li><li class="flow-verification"><span class="oriel-flow-number">03</span><span>干净环境独立重跑验收</span></li><li><span class="oriel-flow-number">04</span><span>交付候选与失败诊断</span></li><li class="flow-review"><span class="oriel-flow-number">05</span><span>维护者审查并决定</span></li></ol><p class="flow-footnote">测试通过，是可供审查的起点。<span aria-hidden="true">↗</span></p></a>
-</article>
+    <section class="work-section" id="work" aria-labelledby="work-title">
+      <div class="folio-section-heading"><h2 id="work-title">项目</h2><p>需求、设计取舍与验证记录</p></div>
+      <div class="work-grid">
+        <article id="paper-review" class="project-entry" aria-labelledby="paper-title">
+          <a class="project-cover paper-cover" href="paper-review/" aria-label="查看论文论证审稿示例">
+            <div class="paper-sheet" aria-hidden="true">
+              <p><span>审稿建议</span><span class="paper-status">已拦截</span></p>
+              <strong>误差降幅 <del>25.3%–60%</del></strong>
+              <span class="paper-line"></span>
+              <p class="paper-verified"><span>原文范围</span><strong>25.3%–51.8%</strong></p>
+              <p class="paper-footnote">模拟审稿 · 重审保留原数值和统计边界</p>
+            </div>
+          </a>
+          <div class="entry-heading"><h3 id="paper-title">论文论证审稿</h3><p>科研写作 Agent 原型</p></div>
+          <p>我把整段润色拆成逐条审稿。程序检查数字、引文和锁定片段，作者决定采纳哪些建议。</p>
+          <a class="case-link" href="paper-review/">看一次数值误改如何被拦截</a>
+        </article>
 
-<div class="project-grid">
-<article class="project-entry compact" id="supportflow" aria-labelledby="supportflow-title">
-<div class="entry-heading"><p class="project-type">本地原型 · 规则流程 / 可选模型</p><h3 id="supportflow-title">SupportFlow</h3><p class="entry-lead">客服回复与审核</p></div>
-<a class="project-cover tool-cover support-cover" href="supportflow/" aria-label="查看 SupportFlow 客服工作台"><p class="cover-caption">应用截图 · 示例政策与工单</p><img src="assets/supportflow.png?v=20261025c" alt="客户问题、引用原文、待审核草稿并排展示" width="1440" height="1000" loading="lazy"></a>
-<p class="entry-description">面向一线客服，解决政策难查找、回复依据难核对的问题。</p>
-<dl class="entry-facts"><div><dt>我的工作</dt><dd>资料维护、逐问题检索、引用核对和人工审核流程设计。</dd></div><div><dt>关键取舍</dt><dd>申请期限与到账时间分开核对；缺少对应资料时先澄清，再由客服审核。</dd></div><div><dt>验证证据</dt><dd><a href="https://github.com/zhoujuntao611/ai-product-portfolio/blob/main/projects/supportflow/docs/RESULTS.md" target="_blank" rel="noopener noreferrer">固定 26 项合成回归：14/26 → 26/26 ↗</a><small>DeepSeek 接入与对照记录见项目详情。</small></dd></div></dl>
-<div class="entry-links"><a class="case-link" href="supportflow/">查看产品案例 ↗</a><a class="inline-link" href="https://github.com/zhoujuntao611/ai-product-portfolio/tree/main/projects/supportflow" target="_blank" rel="noopener noreferrer">源码 ↗</a></div>
-</article>
+        <article id="prd-workbench" class="project-entry" aria-labelledby="prd-title">
+          <a class="project-cover prd-cover" href="prd-workbench/" aria-label="查看客服工单转派需求案例">
+            <div class="prd-cover-case">
+              <strong>客服工单转派</strong>
+              <span>初稿提案 · 关键词自动分派</span>
+              <span>首期范围 · 手动转派，工单内保留原因</span>
+            </div>
+          </a>
+          <div class="entry-heading"><h3 id="prd-title">PRD 工作台</h3><p>需求评审与交接</p></div>
+          <p>评审改了首期范围，规则、交互和验收一起改。保留初稿和评审版的差异，让研发与测试拿到同一版需求。</p>
+          <a class="case-link" href="prd-workbench/">看工单转派怎么评审</a>
+        </article>
 
-<article class="project-entry compact" id="metricpilot" aria-labelledby="metricpilot-title">
-<div class="entry-heading"><p class="project-type">本地原型 · 规则解析与受约束计算</p><h3 id="metricpilot-title">MetricPilot</h3><p class="entry-lead">订单分析与口径确认</p></div>
-<a class="project-cover tool-cover metric-cover" href="metricpilot/" aria-label="查看 MetricPilot 订单分析工具"><p class="cover-caption">应用截图 · 示例订单</p><img src="assets/metricpilot.png?v=20261025c" alt="订单收入、退款、渠道比较与计算依据" width="1440" height="1000" loading="lazy"></a>
-<p class="entry-description">面向运营人员，解决订单分析口径不一致、结果难复核的问题。</p>
-<dl class="entry-facts"><div><dt>我的工作</dt><dd>CSV 接入、字段匹配、异常处理、指标定义与报告流程设计。</dd></div><div><dt>关键取舍</dt><dd>按订单日或退款日会得出不同退款额。口径冲突时先确认，再执行查询。</dd></div><div><dt>验证证据</dt><dd><a href="https://github.com/zhoujuntao611/ai-product-portfolio/blob/main/projects/metricpilot/docs/ITERATION-20261019.md" target="_blank" rel="noopener noreferrer">示例订单、计算依据与失败复盘 ↗</a></dd></div></dl>
-<div class="entry-links"><a class="case-link" href="metricpilot/">查看产品案例 ↗</a><a class="inline-link" href="https://github.com/zhoujuntao611/ai-product-portfolio/tree/main/projects/metricpilot" target="_blank" rel="noopener noreferrer">源码 ↗</a></div>
-</article>
+        <article id="panji" class="project-entry" aria-labelledby="panji-title">
+          <a class="project-cover climbing-cover" href="panji/#preview" aria-label="查看攀迹尝试记录与视频回看界面">
+            <div class="climbing-screens">
+              <img src="assets/panji/inline-video.png" alt="尝试卡片内直接播放已关联视频" width="500" height="859" loading="lazy">
+              <img src="assets/panji/route-project.png" alt="同一条线路的多次训练记录" width="500" height="859" loading="lazy">
+            </div>
+          </a>
+          <div class="entry-heading"><h3 id="panji-title">攀迹</h3><p>攀岩记录与 AI 复盘小程序</p></div>
+          <p>从训练记录回看视频，再将复盘转成下次目标。0.2.4 已补周月报和同线复练，本机验证通过；新版手机闭环与截图待补。</p>
+          <a class="case-link" href="panji/">看训练记录与复盘流程</a>
+        </article>
 
-<article class="project-entry compact" id="panji" aria-labelledby="panji-title">
-<div class="entry-heading"><p class="project-type">微信小程序 · 开发预览</p><h3 id="panji-title">攀迹</h3><p class="entry-lead">训练记录与 AI 文字复盘</p></div>
-<a class="project-cover panji-cover" href="panji/" aria-label="查看攀迹训练记录小程序"><p class="cover-caption">开发者工具截图 · 示例记录</p><div class="phone-pair"><img src="assets/panji/quick-record.png" alt="攀迹：记录到馆训练与感受" width="500" height="859" loading="lazy"><img src="assets/panji/route-project.png" alt="攀迹：回看同一线路的历次尝试" width="500" height="859" loading="lazy"></div></a>
-<p class="entry-description">面向攀岩者，解决训练记录难回看、下次训练目标不清晰的问题。</p>
-<dl class="entry-facts"><div><dt>我的工作</dt><dd>定义产品范围、训练与复盘流程，并根据手机操作反馈调整交互。</dd></div><div><dt>关键取舍</dt><dd>程序算训练事实，模型提建议，用户确认后设为目标；训练记录上云，视频留本机。</dd></div><div><dt>验证证据</dt><dd><a href="https://github.com/zhoujuntao611/ai-product-portfolio/blob/main/projects/panji/docs/EVIDENCE.md" target="_blank" rel="noopener noreferrer">混元文字复盘与 3 类合成场景开发检查 ↗</a></dd></div></dl>
-<div class="entry-links"><a class="case-link" href="panji/">查看产品案例 ↗</a><a class="inline-link" href="https://github.com/zhoujuntao611/ai-product-portfolio/tree/main/projects/panji" target="_blank" rel="noopener noreferrer">源码 ↗</a></div>
-</article>
-</div>
-</section>
-<section class="about-section" id="about" aria-labelledby="about-title"><div><p class="section-eyebrow">背景与工作方式</p><h2 id="about-title">关于我</h2></div><div class="about-copy"><p>我是周俊涛，目前在北京航空航天大学读信息与通信工程硕士，寻找 AI 产品经理实习。</p><p>做项目时，我先拆解用户任务，明确核心流程、异常处理和人工确认机制，再通过原型、失败案例和固定测试条件验证方案。</p><div class="contact-links"><a class="inline-link" href="profile/">查看履历概览 ↗</a><a class="inline-link" href="https://github.com/zhoujuntao611/ai-product-portfolio" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a><a class="inline-link email-link" href="mailto:zhou_jun_tao@163.com">zhou_jun_tao@163.com</a></div></div></section>
-</main><footer class="site-footer container"><span>周俊涛 · AI 产品作品集</span><a href="#top">回到顶部 ↑</a></footer>
-</body></html>
+        <article id="profit-trace" class="project-entry" aria-labelledby="profit-title">
+          <a class="project-cover finance-cover" href="profit-trace/" aria-label="体验利润去哪了的现金流核对">
+            <img src="assets/work/cashflow-demo.webp" alt="格力电器样例的现金流调节图，展示合并净利润、14 项调节及经营现金流" width="1138" height="784" loading="lazy">
+          </a>
+          <div class="entry-heading"><h3 id="profit-title">利润去哪了</h3><p>年报现金流核对助手 · 黑客松</p></div>
+          <p>把合并净利润到经营现金流的 14 项调整连成瀑布图。先核对报表口径，再读附注，每个数字都能回到原页。网页演示规则查证；DeepSeek 问答和自定义 PDF 在本机版运行。</p>
+          <a class="case-link" href="profit-trace/">用格力电器年报走一遍</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="earlier-work" aria-labelledby="earlier-title">
+      <h2 id="earlier-title">其他项目</h2>
+      <ul>
+        <li id="oriel"><a href="oriel/">Oriel<span>查看群聊反馈如何形成可审查的维护任务</span></a></li>
+        <li id="supportflow"><a href="supportflow/">SupportFlow<span>查看客服如何核对引用条款并批准回复</span></a></li>
+        <li id="metricpilot"><a href="metricpilot/">MetricPilot<span>查看订单表如何变成可追溯的经营报告</span></a></li>
+      </ul>
+    </section>
+
+    <section class="contact-section" id="contact" aria-labelledby="contact-title">
+      <div id="about"><h2 id="contact-title">联系</h2><p>北京 · 每周 5 天，可连续实习 6 个月以上</p></div>
+      <div class="contact-links">
+        <a class="folio-text-link" href="mailto:zhou_jun_tao@163.com">zhou_jun_tao@163.com</a>
+        <a class="folio-text-link" href="https://github.com/zhoujuntao611/ai-product-portfolio">GitHub</a>
+      </div>
+    </section>
+  </main>
+  <footer class="folio-footer folio-wrap"><span>周俊涛</span><a href="#top">回到顶部</a></footer>
+</body>
+</html>

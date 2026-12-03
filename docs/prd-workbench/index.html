@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="用客服工单转派、采购补件和离职权限回收案例展示需求评审与交接。">
+  <title>PRD 工作台｜周俊涛</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css?v=20261027purpose"><link rel="stylesheet" href="../project-story.css?v=20261201">
+</head>
+<body class="story">
+  <header class="story-wrap story-top"><a href="../">周俊涛 / 作品集</a><a href="../#work">全部项目</a></header>
+  <main class="story-wrap">
+    <section class="story-hero">
+      <p class="story-kind">需求评审与交接</p><h1>PRD 工作台</h1>
+      <p class="story-lead">评审会上改了首期范围，产品同学还要跟着改操作规则、页面交互和验收。我把这三处放进同一章节，保留改动理由，让研发和测试按同一版交接。</p>
+    </section>
+    <section class="story-section" id="review">
+      <h2>客服工单转派</h2>
+      <p>企业演示样例。一线客服已经能手动把工单转给二线。二线打开工单看不到为什么转派，只好回聊天记录里找，找不到还得问一遍。</p>
+      <div class="story-compare">
+        <div><strong>初稿提案</strong><p>提交后按关键词自动选队列。业务还需要确定关键词如何匹配，以及错派怎么处理。</p></div>
+        <div class="verified"><strong>首期评审结论</strong><p>沿用手动选队列，转派时填写原因，二线在工单里直接回看。先解决交接信息缺失。</p></div>
+      </div>
+      <details class="story-evidence">
+        <summary>查看评审后改了哪三处</summary>
+        <p><strong>规则</strong>　一线手动选接收队列，转派原因必填。</p>
+        <p><strong>交互</strong>　原有转派窗口增加原因输入框，二线在工单详情的转派记录里查看原因。</p>
+        <p><strong>验收</strong>　缺原因时阻止提交。成功后，二线打开工单可见原因。提交失败时，工单留在原队列并提示重试。</p>
+        <p><strong>待确认</strong>　哪些角色可以跨组转派，以及二线可以查看哪些历史内容。</p>
+      </details>
+      <details class="story-evidence">
+        <summary>采购申请退回补件</summary>
+        <p>审批人退回时填写待补材料，申请人在原单重新提交。验收时检查旧版材料与退回原因可回看，以及补件后按已确认的规则重新进审。</p>
+      </details>
+      <details class="story-evidence">
+        <summary>离职账号权限回收</summary>
+        <p>离职生效后生成回收清单，IT 逐项确认。验收时检查失败项可重试，未回收权限仍显示待处理，并明确异常由谁跟进。</p>
+      </details>
+    </section>
+    <section class="story-section">
+      <h2>从初稿到交接</h2>
+      <p>载入样例或导入 AI 初稿后，工作台留存初稿版本。产品同学对照原始素材，在同一章修改规则、页面交互和验收，再保存评审版。版本对比可以查到三处具体改动，导出的 Markdown 附带本版说明。</p>
+    </section>
+  </main>
+  <footer class="story-wrap story-footer"><a href="../#work">返回作品集</a></footer>
+</body>
+</html>

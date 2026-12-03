@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { buildSync } from 'esbuild';
 import ts from 'typescript';
+import { emptyState, monday, shiftDate, todayShanghai } from '../src/shared/domain';
+import { dispatch } from './fixtures';
 
 // Runs the real page scripts with a WeChat API test double. This is not a device test.
 function device() {
@@ -44,6 +46,152 @@ function device() {
   return { storage, navigation, errors, modals, wx, page };
 }
 const input = (field: string, value: unknown) => ({ currentTarget: { dataset: { field } }, detail: { value } });
+const tap = (dataset: Record<string, unknown>) => ({ currentTarget: { dataset } });
+
+test('训练报告页面从记录和成长进入，支持周期、岩馆和历史切换及本机分享', async () => {
+  const d = device();
+  const today = todayShanghai();
+  const lastMonday = shiftDate(monday(today), -7);
+  const previous = { ownerId: 'device', now: lastMonday + 'T04:00:00.000Z' };
+  const current = { ownerId: 'device', now: today + 'T04:00:00.000Z' };
+  let state = dispatch(emptyState('device'), 'privacy.set', { privacy: true }, previous).state;
+  state = dispatch(state, 'gym.save', { name: '甲馆私人名称', gradeSystem: 'V 等级' }, previous).state;
+  state = dispatch(state, 'gym.save', { name: '乙馆私人名称', gradeSystem: '颜色等级' }, previous).state;
+  const [gym, other] = state.gyms;
+  state = dispatch(state, 'session.save', { gymId: gym._id, sessionDate: lastMonday, durationMinutes: 25 }, previous).state;
+  state = dispatch(state, 'session.save', { gymId: gym._id, sessionDate: today, durationMinutes: 40, trainingNotes: '训练私密备注' }, current).state;
+  state = dispatch(state, 'session.save', { gymId: other._id, sessionDate: today }, current).state;
+  d.storage.set('panji.data.v1', state);
+
+  const records = d.page('records'); records.report();
+  assert.equal(d.navigation[d.navigation.length - 1], '/pages/reports/index');
+  const growth = d.page('growth'); await growth.onShow(); growth.gym(input('', 1)); growth.report();
+  assert.equal(d.navigation[d.navigation.length - 1], '/pages/reports/index?gymId=' + gym._id);
+  const report = d.page('reports'); report.onLoad({ gymId: gym._id }); await report.onShow();
+  assert.equal(report.data.gyms[report.data.gymIndex].name, gym.name);
+  assert.equal(report.data.report.sessionCount, 1);
+  assert.equal(report.data.report.comparison.rows[1].delta, '+15 分');
+  report.setPeriod(tap({ period: 'month' }));
+  assert.equal(report.data.report.card.title, '训练月报');
+  report.setPeriod(tap({ period: 'week' }));
+  report.move(tap({ step: -1 }));
+  assert.equal(report.data.report.range.from, lastMonday);
+  assert.equal(report.data.report.card.periodLabel, '历史报告');
+  report.move(tap({ step: 1 }));
+  assert.equal(report.data.report.card.periodLabel, '本期截至今日');
+  report.setGym(input('', 0));
+  assert.equal(report.data.report.sessionCount, 2);
+
+  const painted: string[] = [];
+  const canvas = { width: 0, height: 0, getContext: () => ({ fillRect() {}, fillText: (label: string) => painted.push(label) }) };
+  const query = { select: (selector: string) => {
+    assert.equal(selector, '#report-share-canvas');
+    return query;
+  }, fields: () => query, exec: (callback: (results: unknown) => void) => callback([{ node: canvas }]) };
+  const path = 'wxfile://tmp/report.png';
+  d.wx.createSelectorQuery = () => query;
+  d.wx.canvasToTempFilePath = (options: any) => {
+    assert.equal(options.canvas, canvas);
+    assert.equal(canvas.width, 720);
+    assert.equal(canvas.height, 890);
+    assert.equal(options.fileType, 'png');
+    options.success({ tempFilePath: path });
+  };
+  const shared: string[] = [];
+  const previews: string[] = [];
+  d.wx.showShareImageMenu = async (options: any) => shared.push(options.path);
+  d.wx.previewImage = async (options: any) => previews.push(options.current);
+  await report.share();
+  assert.deepEqual(shared, [path]);
+  assert.deepEqual(previews, []);
+  assert.ok(painted.includes('训练周报'));
+  assert.doesNotMatch(painted.join(' '), /私人名称|私密备注/);
+
+  d.wx.showShareImageMenu = async () => { throw { errMsg: 'showShareImageMenu:fail cancel' }; };
+  await report.share();
+  assert.deepEqual(previews, []);
+  d.wx.showShareImageMenu = undefined;
+  await report.share();
+  assert.deepEqual(previews, [path]);
+  assert.equal(report.data.sharing, false);
+  assert.deepEqual(d.errors, []);
+});
+
+test('同线复练页面闭环：参考尝试与标记、采纳目标、续记尝试、核对和回查', async () => {
+  const d = device();
+  const date = todayShanghai();
+  const yesterday = shiftDate(date, -1);
+  const previous = { ownerId: 'device', now: yesterday + 'T04:00:00.000Z' };
+  let state = dispatch(emptyState('device'), 'privacy.set', { privacy: true }, previous).state;
+  state = dispatch(state, 'gym.save', { name: '合成岩馆', gradeSystem: 'V 等级' }, previous).state;
+  const gym = state.gyms[0];
+  state = dispatch(state, 'project.save', { gymId: gym._id, routeLabel: '蓝线', gradeLabel: 'V3' }, previous).state;
+  const route = state.projects![0];
+  state = dispatch(state, 'session.save', { gymId: gym._id, sessionDate: yesterday }, previous).state;
+  const source = state.sessions[0];
+  state = dispatch(state, 'attempt.save', { sessionId: source._id, projectId: route._id, routeLabel: '蓝线', result: 'failed', notes: '第 4 个点失稳' }, previous).state;
+  const attempt = state.attempts[0];
+  state = dispatch(state, 'video.reserve', { sessionId: source._id, durationSec: 12, byteSize: 100 }, previous).state;
+  const clipId = state.videos[0]._id;
+  state = dispatch(state, 'video.ready', { id: clipId, localPath: '/synthetic.mp4' }, { ...previous, trustedMedia: true }).state;
+  state = dispatch(state, 'video.link', { id: clipId, sessionId: source._id, attemptId: attempt._id }, previous).state;
+  state = dispatch(state, 'video.mark', { id: clipId, timeSec: 8, note: '第 4 个点' }, previous).state;
+  state = dispatch(state, 'review.create', { mode: 'rule', from: yesterday, to: yesterday }, previous).state;
+  d.storage.set('panji.data.v1', state);
+
+  const project = d.page('project-detail'); project.onLoad({ id: route._id }); await project.onShow();
+  project.openGoal(); assert.equal(project.data.goalDraft.sourceAttemptId, attempt._id);
+  project.goalField(input('text', '手写复练目标')); project.goalField(input('metric', '手写核对标准'));
+  await project.saveGoal();
+  assert.equal(project.data.activeGoal.metric, '手写核对标准');
+  await project.cancelGoal(); assert.equal(project.data.activeGoal, null);
+  const review = d.page('review'); review.onLoad({}); await review.onShow();
+  review.chooseGoal(tap({ review: state.reviews[0]._id, text: '复练第 4 个点', metric: '稳住 2 秒', question: '这次稳住了吗' }));
+  assert.equal(review.data.goalProjects[1].projectId, route._id);
+  review.goalProject(input('', 1));
+  await review.saveGoal();
+  await project.onShow();
+  const goal = project.data.activeGoal;
+  assert.equal(goal.metric, '稳住 2 秒'); assert.equal(goal.followupQuestion, '这次稳住了吗');
+  assert.equal(project.data.reference.notes, '第 4 个点失稳');
+  const report = d.page('reports'); report.onLoad({}); await report.onShow();
+  assert.equal(report.data.report.next.metric, '稳住 2 秒');
+  report.openGoal();
+  assert.equal(d.navigation[d.navigation.length - 1], '/pages/project-detail/index?id=' + route._id);
+  const marker = state.videos[0].marks![0].id;
+  project.openClip(tap({ id: clipId, marker }));
+  assert.match(d.navigation[d.navigation.length - 1], new RegExp('videoId=' + clipId + '&markerId=' + marker));
+  const videos = d.page('videos'); videos.onLoad({ sessionId: source._id, projectId: route._id, videoId: clipId, markerId: marker });
+  await videos.onShow();
+  assert.equal(videos.data.playingId, clipId);
+  assert.equal(videos.data.initialTime, 8);
+
+  await project.record(tap({ followup: true }));
+  assert.equal(d.navigation[d.navigation.length - 1], '/pages/session-edit/index?gymId=' + gym._id + '&projectId=' + route._id);
+  const form = d.page('session-edit'); form.onLoad({ gymId: gym._id, projectId: route._id }); await form.onShow();
+  await form.save();
+  const current = d.storage.get('panji.data.v1');
+  const trainingId = current.sessions[current.sessions.length - 1]._id;
+  const detail = d.page('session-detail'); detail.onLoad({ id: trainingId, projectId: route._id }); await detail.onShow();
+  assert.equal(detail.data.attempt.projectId, route._id);
+  detail.result(tap({ value: 'failed' })); await detail.saveAttempt();
+  const saved = detail.data.attempts[0];
+  assert.equal(saved.routeGoal.metric, '稳住 2 秒');
+  assert.equal(saved.routeGoal.question, '这次稳住了吗');
+  await detail.checkRouteGoal(tap({ goal: goal._id, attempt: saved._id }));
+  assert.equal(detail.data.attempts[0].routeGoal.resultLabel, '达成');
+  assert.equal(detail.data.attempts[0].result, 'failed');
+  await report.onShow();
+  assert.equal(report.data.report.card.practice.met, 1);
+  assert.equal(report.data.report.card.completion.completed, 0);
+  assert.equal(report.data.report.next, null);
+  await project.onShow();
+  assert.equal(project.data.activeGoal, null);
+  assert.equal(project.data.recentChecks[0].attemptId, saved._id);
+  project.openAttempt(tap({ session: trainingId, attempt: saved._id }));
+  assert.match(d.navigation[d.navigation.length - 1], new RegExp('focusAttemptId=' + saved._id));
+  assert.deepEqual(d.errors, []);
+});
 
 test('岩馆库筛选→选择→回到原表单→保存；重复选择不增加私人岩馆', async () => {
   const d = device();

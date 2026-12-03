@@ -1,6 +1,21 @@
 <view class="page review-page">
   <view class="row between"><view class="page-title">训练复盘</view><button class="link" bindtap="newGoal">＋ 自定目标</button></view><view class="subtitle">选择训练范围，整理摘要或填写复盘。</view>
-  <view wx:if="{{goalEditor || goalReviewId}}" class="card goal-editor spaced"><view class="row between"><view class="card-title">下次想做什么？</view><button class="link" bindtap="closeGoal" disabled="{{busyGoal}}">取消</button></view><input class="input spaced" value="{{goalText}}" data-field="goalText" bindinput="goalField" maxlength="240" placeholder="例如：每次尝试后记录休息间隔" /><textarea wx:if="{{goalReviewId}}" class="textarea spaced goal-reason" value="{{goalReason}}" data-field="goalReason" bindinput="goalField" maxlength="500" placeholder="选填：如何修改建议，为什么？" /><button class="secondary full-width spaced" bindtap="saveGoal" disabled="{{busyGoal || !goalText}}" loading="{{busyGoal}}">保存下次目标</button></view>
+  <view wx:if="{{goalEditor || goalReviewId}}" class="card goal-editor spaced">
+    <view class="row between"><view class="card-title">下次想做什么？</view><button class="link" bindtap="closeGoal" disabled="{{busyGoal}}">取消</button></view>
+    <input class="input spaced" value="{{goalText}}" data-field="goalText" bindinput="goalField" maxlength="240" placeholder="例如：每次尝试后记录休息间隔" />
+    <view wx:if="{{goalProjects.length > 1}}" class="spaced">
+      <view class="label">目标适用范围</view>
+      <picker range="{{goalProjects}}" range-key="label" value="{{goalProjectIndex}}" bindchange="goalProject">
+        <view class="picker">{{goalProjects[goalProjectIndex].label}} ▾</view>
+      </picker>
+      <view wx:if="{{goalProjectIndex}}" class="hint">用这条线路的最近一次尝试作为参考。</view>
+    </view>
+    <view class="label">怎样算达成{{goalProjectIndex ? ' *' : ' · 选填'}}</view>
+    <input class="input" value="{{goalMetric}}" data-field="goalMetric" bindinput="goalField" maxlength="160" placeholder="例如：做完 3 次后查看休息记录" />
+    <input wx:if="{{goalReviewId}}" class="input spaced" value="{{goalQuestion}}" data-field="goalQuestion" bindinput="goalField" maxlength="160" aria-label="核对问题" placeholder="下次要问自己的问题 · 选填" />
+    <textarea wx:if="{{goalReviewId}}" class="textarea spaced goal-reason" value="{{goalReason}}" data-field="goalReason" bindinput="goalField" maxlength="500" placeholder="选填：如何修改建议，为什么？" />
+    <button class="secondary full-width spaced" bindtap="saveGoal" disabled="{{busyGoal || !goalText || (goalProjectIndex && !goalMetric)}}" loading="{{busyGoal}}">保存下次目标</button>
+  </view>
   <view class="review-range"><view class="tiny">回顾范围</view><view class="row"><picker mode="date" value="{{from}}" end="{{today}}" data-field="from" bindchange="date"><view class="picker">{{from}} ⌄</view></picker><text class="tiny">至</text><picker mode="date" value="{{to}}" end="{{today}}" data-field="to" bindchange="date"><view class="picker">{{to}} ⌄</view></picker></view></view>
   <view wx:if="{{loading}}" class="notice">正在整理原始记录…</view><view wx:if="{{error}}" class="error-box">{{error}}</view>
   <view class="chips review-modes"><view class="chip {{mode === 'rule' ? 'active' : ''}}" data-value="rule" bindtap="selectMode">数据摘要</view><view class="chip {{mode === 'manual' ? 'active' : ''}}" data-value="manual" bindtap="selectMode">手写复盘</view><view class="chip {{mode === 'ai' ? 'active' : ''}}" data-value="ai" bindtap="selectMode">AI · 实验</view></view>
@@ -17,7 +32,17 @@
   </view>
   <button class="primary full-width" bindtap="create" loading="{{busy}}" disabled="{{busy || !preview || (mode === 'ai' && !capabilities.aiAvailable)}}">{{mode === 'ai' ? '确认范围，生成 AI 复盘' : mode === 'manual' ? '保存手写复盘' : '生成数据摘要'}}</button>
   <view wx:if="{{waiting}}" class="notice">{{timeoutHint ? '任务仍可能在云端处理，当前已停止自动等待。可稍后刷新查看。' : '复盘任务已提交，正在等待云端处理。'}}<button class="link" bindtap="refreshJobs">刷新任务状态</button></view>
-  <view wx:if="{{goals.length}}" class="section-title">目标与后续核对</view><view wx:for="{{goals}}" wx:key="_id" class="card"><view class="row between"><text class="badge {{item.status === 'active' ? 'warm' : ''}}">{{item.statusLabel}}</text><button wx:if="{{item.status === 'active'}}" class="link" data-id="{{item._id}}" bindtap="cancelGoal">取消目标</button></view><view class="body-copy spaced">{{item.text}}</view><view wx:if="{{item.userFeedback}}" class="muted spaced">反馈：{{item.userFeedback}}</view><button wx:if="{{item.followupSessionId}}" class="link" data-id="{{item.followupSessionId}}" bindtap="source">查看核对训练 →</button><button wx:elif="{{item.status === 'active'}}" class="link" bindtap="followup">如何核对 →</button></view>
+  <view wx:if="{{goals.length}}" class="section-title">目标与后续核对</view>
+  <view wx:for="{{goals}}" wx:key="_id" class="card">
+    <view class="row between"><text class="badge {{item.status === 'active' ? 'warm' : ''}}">{{item.statusLabel}}</text><button wx:if="{{item.status === 'active'}}" class="link" data-id="{{item._id}}" bindtap="cancelGoal">取消目标</button></view>
+    <view class="body-copy spaced">{{item.text}}</view>
+    <view wx:if="{{item.metric}}" class="muted">核对标准 · {{item.metric}}</view>
+    <view wx:if="{{item.followupQuestion}}" class="tiny">{{item.followupQuestion}}</view>
+    <view wx:if="{{item.userFeedback}}" class="muted spaced">反馈 · {{item.userFeedback}}</view>
+    <button wx:if="{{item.routeLabel}}" class="link" data-id="{{item.route.projectId}}" bindtap="openGoalProject">查看 {{item.routeLabel}} 的复练 →</button>
+    <button wx:elif="{{item.followupSessionId}}" class="link" data-id="{{item.followupSessionId}}" bindtap="source">查看核对训练 →</button>
+    <button wx:elif="{{item.status === 'active' && !item.route}}" class="link" bindtap="followup">如何核对 →</button>
+  </view>
   <view class="section-title">已保存的复盘</view><view wx:if="{{!reviews.length}}" class="card empty"><view class="empty-title">还没有保存复盘</view><view class="empty-copy">从一份数据摘要或手写感受开始。</view></view>
   <view wx:for="{{reviews}}" wx:for-item="review" wx:key="_id" class="card">
     <view class="row between"><text class="badge">{{review.modeLabel}}</text><text class="tiny">{{review.statusLabel}}</text></view><view class="tiny spaced">{{review.from}} — {{review.to}}</view>
@@ -27,7 +52,7 @@
       <view class="body-copy spaced">{{review.output.summary}}</view>
       <view wx:if="{{review.observations.length}}" class="label">记录中的事实</view><view wx:for="{{review.observations}}" wx:for-item="observation" wx:key="index" class="observation"><view class="body-copy">{{observation.text}}</view><view class="row wrap"><text wx:for="{{observation.evidence}}" wx:for-item="evidence" wx:key="id" class="evidence" data-id="{{evidence.id}}" bindtap="source">↗ {{evidence.label}}</text></view></view>
       <view wx:if="{{review.output.hypotheses.length}}" class="label">待核对的推测</view><view wx:for="{{review.output.hypotheses}}" wx:key="index" class="sheet"><view class="body-copy">{{item.text}}</view><view class="muted spaced">依据：{{item.reason}}<br/>不确定性：{{item.uncertainty}}</view></view>
-      <view wx:if="{{review.output.actions.length}}" class="label">选择一个下次行动</view><view wx:for="{{review.output.actions}}" wx:key="index" class="sheet"><view class="body-copy">{{item.text}}</view><view class="muted spaced">核对方式：{{item.metric}}</view><view class="muted">{{item.followupQuestion}}</view><button class="outline small spaced" data-review="{{review._id}}" data-text="{{item.text}}" bindtap="chooseGoal">接受 / 修改这个建议</button></view>
+      <view wx:if="{{review.output.actions.length}}" class="label">选择一个下次行动</view><view wx:for="{{review.output.actions}}" wx:key="index" class="sheet"><view class="body-copy">{{item.text}}</view><view class="muted spaced">核对方式 · {{item.metric}}</view><view class="muted">{{item.followupQuestion}}</view><button class="outline small spaced" data-review="{{review._id}}" data-text="{{item.text}}" data-metric="{{item.metric}}" data-question="{{item.followupQuestion}}" bindtap="chooseGoal">接受 / 修改这个建议</button></view>
       <view wx:for="{{review.output.limitations}}" wx:key="index" class="hint spaced">· {{item}}</view>
       <view wx:if="{{review.feedback}}" class="notice">你的反馈：{{review.feedback}}</view><button class="link spaced" data-id="{{review._id}}" bindtap="reject">不采纳 / 留下反馈</button>
       <view wx:if="{{review.mode === 'ai'}}" class="tiny spaced">AI 生成内容，仅供训练回顾参考。模型 {{review.modelVersion}} · {{review.promptVersion}}</view>

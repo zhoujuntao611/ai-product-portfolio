@@ -29,5 +29,9 @@ Page({
   method() { this.setData({ showMethod: !this.data.showMethod }); },
   toggleFilters() { this.setData({ showFilters: !this.data.showFilters }); },
   review() { wx.navigateTo({ url: `/pages/review/index?from=${this.data.from}&to=${this.data.to}` }); },
+  report() {
+    const gymId = this.data.gyms[this.data.gymIndex]?._id || '';
+    wx.navigateTo({ url: '/pages/reports/index' + (gymId ? '?gymId=' + encodeURIComponent(gymId) : '') });
+  },
   record() { wx.switchTab({ url: '/pages/records/index' }); },
 });

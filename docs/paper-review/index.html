@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="论文论证审稿的产品案例。逐句审稿、证据约束、违规重审与作者确认。">
+  <title>论文论证审稿｜周俊涛</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css?v=20261027purpose"><link rel="stylesheet" href="../project-story.css?v=20261201">
+</head>
+<body class="story">
+  <header class="story-wrap story-top"><a href="../">周俊涛 / 作品集</a><a href="../#work">全部项目</a></header>
+  <main class="story-wrap">
+    <section class="story-hero">
+      <p class="story-kind">科研写作 Agent 原型</p><h1>论文论证审稿</h1>
+      <p class="story-lead">我用 AI 改论文后，经常需要再读一遍，删掉空泛的提醒，还要挨个核对数值、引文和结论成立的条件。我把第一版放在初稿和回填之间，一次审一段。</p>
+    </section>
+    <section class="story-section">
+      <h2>作者如何完成一次审稿</h2>
+      <ol class="story-flow">
+        <li><strong>提交原段</strong><p>写明段落要论证什么，锁定需要保留的原句或术语。</p></li>
+        <li><strong>逐句审稿</strong><p>模型定位原句，给出删减、保留或局部改写的理由。</p></li>
+        <li><strong>校验与重审</strong><p>程序检查数字、引文和锁定片段。违规时带原因重审一次。</p></li>
+        <li><strong>作者确认</strong><p>逐条采纳，核对改稿预览，导出改稿和修改记录。</p></li>
+      </ol>
+    </section>
+    <section class="story-section" id="evidence">
+      <h2>一次误改怎样被拦下</h2>
+      <p>验证用例取自论文结果段。同一句话里既有「应谨慎解读」这样的赘语，也有误差降幅和统计边界。作者要删前者，同时留下后者供读者判断。</p>
+      <details class="story-evidence" open>
+        <summary>两轮模拟审稿记录</summary>
+        <div class="story-compare">
+          <div class="reject"><strong>第一轮 · 拦截</strong><p>建议将误差降幅上限从 51.8% 写成 60%。程序检测到数字变化，退回建议并附上原因。</p></div>
+          <div class="verified"><strong>第二轮 · 通过校验</strong><p>保留 25.3%–51.8% 和「差异区间包含零」，只删去空泛的提醒。作者再确认采纳。</p></div>
+        </div>
+        <p>本地浏览器另走查了原句定位、重叠编辑、锁定片段和导出。两轮审稿来自模拟接口。</p>
+      </details>
+      <details class="story-evidence">
+        <summary>查看作者采纳后可回填的文字</summary>
+        <p>在等预算仿真中，相比走廊重复巡测，横向扩展使外部源的平均定位误差降低 25.3%–51.8%。对于五个留出日期的 UAV–LoRa 飞行数据，比较标定后联合更新指数与固定标定指数时，按日期聚类的配置平衡平均差异区间包含零。</p>
+      </details>
+    </section>
+    <section class="story-section">
+      <h2>真实稿件的初步对照</h2>
+      <p>已从本人论文历史稿选出 10 段原文，覆盖引言、结果、历史实测与讨论，记录来源位置和文件指纹。对照让同一 DeepSeek 模型分别直接润色和逐条审稿，保存请求、原始响应、拦截原因及两份改稿，再由作者填写手工修改句数和处理时间。</p>
+      <p>2026 年 12 月 3 日，统一配置下完成 2 段真实 DeepSeek 配对，保存 4 条有效响应。两段工作流均保留原文，直接润色未触发程序的数值或引文变更提示；目前没有依据宣称工作流质量更优。后续批次被运行审批中止，完整 10 段和作者复核待完成。上方两轮误改示例仍为模拟接口演示。</p>
+    </section>
+  </main>
+  <footer class="story-wrap story-footer"><a href="../#work">返回作品集</a><a href="../prd-workbench/">下一个项目 · PRD 工作台</a></footer>
+</body>
+</html>

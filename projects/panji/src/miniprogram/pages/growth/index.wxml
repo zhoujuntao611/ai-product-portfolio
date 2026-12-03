@@ -1,5 +1,6 @@
 <view class="page">
   <view class="row between"><view class="page-title">成长统计</view><button class="link" bindtap="toggleFilters">{{showFilters ? '收起筛选 −' : '筛选 ＋'}}</button></view>
+  <button class="outline full-width report-entry" bindtap="report">查看训练周报 / 月报 →</button>
   <view class="chips"><view wx:for="{{[7,28,90]}}" wx:key="*this" class="chip {{period === item ? 'active' : ''}}" data-days="{{item}}" bindtap="range">近 {{item}} 天</view></view>
   <view class="filter-caption">{{from}} — {{to}}<text wx:if="{{gymIndex}}"> · {{gyms[gymIndex].name}}</text></view><view wx:if="{{showFilters}}" class="filter-panel"><view class="row date-range"><picker mode="date" value="{{from}}" end="{{today}}" data-field="from" bindchange="date"><view class="date-picker">{{from}} ⌄</view></picker><text class="tiny">至</text><picker mode="date" value="{{to}}" end="{{today}}" data-field="to" bindchange="date"><view class="date-picker">{{to}} ⌄</view></picker></view>
   <picker range="{{gyms}}" range-key="name" value="{{gymIndex}}" bindchange="gym"><view class="gym-filter">{{gyms[gymIndex].name}} <text>⌄</text></view></picker></view>

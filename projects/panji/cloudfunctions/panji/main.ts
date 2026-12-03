@@ -13,7 +13,8 @@ const storage = tcb.init({ env: tcb.SYMBOL_CURRENT_ENV });
 const repo = new Repository(db);
 const newId = (prefix: string) => prefix + '_' + randomBytes(16).toString('hex');
 const allowed = new Set(['privacy.set', 'gym.save', 'gym.import', 'gym.archive', 'session.save', 'session.delete', 'attempt.save', 'attempt.delete',
-  'project.save', 'project.status', 'project.delete', 'video.reserve', 'video.link', 'video.mark', 'video.unmark', 'video.delete', 'review.create', 'review.delete', 'review.feedback', 'goal.save', 'goal.followup', 'account.delete']);
+  'project.save', 'project.status', 'project.delete', 'video.reserve', 'video.link', 'video.mark', 'video.unmark', 'video.delete', 'review.create', 'review.delete', 'review.feedback',
+  'goal.save', 'goal.followup', 'goal.route.save', 'goal.route.check', 'account.delete']);
 function ctx(ownerId: string, extra: Partial<Context> = {}): Context { return { ownerId, now: new Date().toISOString(), newId, aiEnabled: capabilities().aiAvailable, ...extra }; }
 async function mutate(ownerId: string, command: Command, extra: Partial<Context> = {}) {
   const before = await repo.read(ownerId); const result = execute(before, command, ctx(ownerId, extra));

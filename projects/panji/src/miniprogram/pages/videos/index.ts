@@ -4,20 +4,21 @@ import { linkedProject } from '../../../shared/projects';
 import { VIDEO_LIMIT_LABEL } from '../../../shared/domain';
 
 Page({
-  sessionId: '', projectId: '', pageVisible: true, playbackGeneration: 0, pendingVideoId: '',
+  sessionId: '', projectId: '', pageVisible: true, playbackGeneration: 0, pendingVideoId: '', pendingMarkerId: '',
   data: { loading: true, error: '', videos: [] as any[], scoped: false, unlinkedOnly: false, uploading: false, progress: 0, uploadsAvailable: false, videoLimitLabel: VIDEO_LIMIT_LABEL,
-    scopeLabel: '', importHint: '', playingId: '', playingUrl: '', currentTime: 0, currentTimeLabel: '00:00.0', playbackRate: 1,
+    scopeLabel: '', importHint: '', playingId: '', playingUrl: '', initialTime: 0, currentTime: 0, currentTimeLabel: '00:00.0', playbackRate: 1,
     rates: [...VIDEO_PLAYBACK_RATES], markerVideoId: '', markerId: '', markerTime: '', markerNote: '', markerBusy: false,
     compareIds: [] as string[], compareOpen: false, comparing: false, compareItems: [] as any[],
     linkId: '', sessions: [] as any[], sessionIndex: 0, attemptIndex: 0, targets: [] as any[], busy: false },
   onLoad(q: Record<string, string>) {
-    this.sessionId = q.sessionId || ''; this.projectId = q.projectId || ''; this.pendingVideoId = q.videoId || ''; this.pageVisible = true; this.playbackGeneration = 0;
+    this.sessionId = q.sessionId || ''; this.projectId = q.projectId || ''; this.pendingVideoId = q.videoId || '';
+    this.pendingMarkerId = q.markerId || ''; this.pageVisible = true; this.playbackGeneration = 0;
     const scoped = !!(this.sessionId || this.projectId);
     this.setData({ scoped, unlinkedOnly: !scoped && q.unlinked === '1' });
   },
   async onShow() { this.pageVisible = true; if (!this.data.uploading) await this.reload(); },
-  onHide() { this.pageVisible = false; this.pendingVideoId = ''; this.closePlayback(); },
-  onUnload() { this.pageVisible = false; this.pendingVideoId = ''; this.closePlayback(); },
+  onHide() { this.pageVisible = false; this.pendingVideoId = ''; this.pendingMarkerId = ''; this.closePlayback(); },
+  onUnload() { this.pageVisible = false; this.pendingVideoId = ''; this.pendingMarkerId = ''; this.closePlayback(); },
   closePlayback() { this.playbackGeneration++; this.setData({ playingId: '', playingUrl: '', markerVideoId: '', compareOpen: false, compareItems: [], comparing: false }); },
   playbackIsCurrent(generation: number, ids: string[]) {
     if (!this.pageVisible || generation !== this.playbackGeneration) return false;
@@ -29,7 +30,7 @@ Page({
     } catch { return false; }
   },
   async reload() {
-    let focusId = '';
+    let focusId = '', markerId = '';
     const generation = this.playbackGeneration;
     this.setData({ loading: true, error: '' });
     try {
@@ -51,11 +52,14 @@ Page({
       if (this.data.compareOpen && compareIds.length !== 2) this.setData({ compareOpen: false, compareItems: [] });
       if (this.pendingVideoId) {
         const requested = this.pendingVideoId; this.pendingVideoId = '';
-        if (this.pageVisible && generation === this.playbackGeneration && readyIds.has(requested)) focusId = requested;
+        if (this.pageVisible && generation === this.playbackGeneration && readyIds.has(requested)) {
+          focusId = requested; markerId = this.pendingMarkerId;
+        }
+        this.pendingMarkerId = '';
       }
     } catch (e) { this.setData({ error: (e as Error).message, videos: [], uploadsAvailable: false }); this.closePlayback(); }
     finally { this.setData({ loading: false }); }
-    if (focusId) await this.play({ currentTarget: { dataset: { id: focusId, focus: true } } });
+    if (focusId) await this.play({ currentTarget: { dataset: { id: focusId, focus: true, marker: markerId } } });
   },
   latestProjectAttempt() {
     if (!this.projectId) return undefined;
@@ -84,7 +88,8 @@ Page({
       if (!v) throw new Error('这段视频不存在或已删除');
       const url = await videoUrl(v);
       if (!this.playbackIsCurrent(generation, [v._id])) return;
-      this.setData({ playingId: v._id, playingUrl: url, currentTime: 0, currentTimeLabel: videoTimeLabel(0), playbackRate: 1,
+      const initialTime = reviewMarkers(v).find(mark => mark.id === e.currentTarget.dataset.marker)?.timeSec || 0;
+      this.setData({ playingId: v._id, playingUrl: url, initialTime, currentTime: initialTime, currentTimeLabel: videoTimeLabel(initialTime), playbackRate: 1,
         markerVideoId: '', compareOpen: false, compareItems: [] }, () => {
         if (e.currentTarget.dataset.focus && this.playbackIsCurrent(generation, [v._id])) wx.pageScrollTo({ selector: '#video-card-' + v._id, duration: 250 });
       });
